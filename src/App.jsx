@@ -1,0 +1,3314 @@
+import React, { useState, useEffect, useMemo, useCallback, useRef, memo } from 'react';
+
+// ============================================================================
+// 1. 전역 설정
+// ============================================================================
+const CONFIG = {
+  siteName: 'How to Setting my Windows',
+  repoUrl: 'https://github.com/your-username/how-to-setting-my-windows',
+  issueRequestUrl:
+    'https://github.com/your-username/how-to-setting-my-windows/issues/new?title=%5B%EC%95%B1%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD%5D%20&body=%23%23%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8%20%EC%9D%B4%EB%A6%84%0A-%20%0A%0A%23%23%20%EA%B3%B5%EC%8B%9D%20%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EB%98%90%EB%8A%94%20winget%20ID%0A-%20%0A%0A%23%23%20%EC%B6%94%EC%B2%9C%20%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC%0A-%20',
+  activationCmd: 'irm https://get.activated.win | iex',
+  genpUrl: 'https://wiki.dbzer0.com/genp-guides/',
+  mzkUrl: 'https://malzero.xyz/download',
+  guraUrl: 'https://teus.me'
+};
+
+// ============================================================================
+// 2. 정적 데이터 정의 (10개 카테고리 · 80개 앱 · 17개 윈도우 초기 설정)
+// ============================================================================
+const CATEGORIES = [
+  {
+    id: 'browsers',
+    title: '웹 브라우저',
+    en: 'Browsers',
+    description: '빠르고 쾌적한 웹 서핑을 위한 크로미움 및 오픈소스 브라우저'
+  },
+  {
+    id: 'utilities',
+    title: '필수 유틸리티',
+    en: 'Utilities',
+    description: '압축, 파일 검색, 볼륨 제어 등 윈도우 사용성을 높여주는 필수 도구'
+  },
+  {
+    id: 'communication',
+    title: '메신저 · 협업',
+    en: 'Communication',
+    description: '일상 메신저, 게이밍 음성 채팅 및 팀 협업 클라이언트'
+  },
+  {
+    id: 'media',
+    title: '미디어 · 캡처',
+    en: 'Media & Capture',
+    description: '동영상·음악 재생, 화면 캡처, 방송 및 오디오 라우팅 도구'
+  },
+  {
+    id: 'productivity',
+    title: '문서 · 생산성',
+    en: 'Productivity',
+    description: '텍스트 편집, PDF 뷰어·편집기, 노트 및 오피스 작업 도구'
+  },
+  {
+    id: 'gaming',
+    title: '게이밍 · 런타임',
+    en: 'Gaming & Runtimes',
+    description: '게임 런처, 네트워크 핑 최적화, 오버레이 및 필수 실행 런타임'
+  },
+  {
+    id: 'security',
+    title: '보안 · 네트워크',
+    en: 'Security & Network',
+    description: '비밀번호 관리, VPN, 원격 데스크톱 및 샌드박스 격리 도구'
+  },
+  {
+    id: 'hardware',
+    title: '하드웨어 · 시스템 점검',
+    en: 'Hardware & System',
+    description: '드라이버, 센서 모니터링, 디스크 수명·용량 분석 및 주변기기 설정'
+  },
+  {
+    id: 'dev',
+    title: '개발 도구 · 터미널',
+    en: 'Developer Tools',
+    description: '코드 에디터, Git, 터미널, SSH 및 AI 코딩 에이전트 환경'
+  },
+  {
+    id: 'ai',
+    title: 'AI 데스크톱 앱',
+    en: 'AI Desktop Apps',
+    description: '최신 AI 데스크톱 클라이언트 및 로컬 LLM 실행 도구'
+  }
+];
+
+const RAW_APPS = [
+  // 1. 웹 브라우저 (5)
+  {
+    id: 'google-chrome',
+    category: 'browsers',
+    name: 'Google Chrome',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Google.Chrome',
+    url: 'https://www.google.com/chrome/',
+    icons: [
+      'https://api.iconify.design/logos/chrome.svg',
+      'https://cdn.simpleicons.org/googlechrome'
+    ],
+    glyph: 'globe',
+    color: '#4285F4',
+    description: '구글 대표 웹 브라우저'
+  },
+  {
+    id: 'brave',
+    category: 'browsers',
+    name: 'Brave',
+    type: 'winget',
+    wingetId: 'Brave.Brave',
+    url: 'https://brave.com/',
+    icons: [
+      'https://api.iconify.design/logos/brave.svg',
+      'https://cdn.simpleicons.org/brave'
+    ],
+    glyph: 'shield',
+    color: '#FB542B',
+    description: '광고 차단·프라이버시 브라우저'
+  },
+  {
+    id: 'firefox',
+    category: 'browsers',
+    name: 'Firefox',
+    type: 'winget',
+    wingetId: 'Mozilla.Firefox',
+    url: 'https://www.mozilla.org/firefox/',
+    icons: [
+      'https://api.iconify.design/logos/firefox.svg',
+      'https://cdn.simpleicons.org/firefox'
+    ],
+    glyph: 'globe',
+    color: '#FF7139',
+    description: '모질라 오픈소스 웹 브라우저'
+  },
+  {
+    id: 'zen-browser',
+    category: 'browsers',
+    name: 'Zen Browser',
+    type: 'winget',
+    wingetId: 'Zen-Team.Zen-Browser',
+    url: 'https://zen-browser.app/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/zen-browser.svg',
+      'https://cdn.simpleicons.org/zenbrowser'
+    ],
+    glyph: 'globe',
+    color: '#18181B',
+    description: '수직 탭·분할 화면 모던 브라우저'
+  },
+  {
+    id: 'naver-whale',
+    category: 'browsers',
+    name: '네이버 웨일',
+    type: 'winget',
+    wingetId: 'NAVER.Whale',
+    url: 'https://whale.naver.com/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/naver-whale.svg',
+      'https://www.google.com/s2/favicons?domain=whale.naver.com&sz=128'
+    ],
+    glyph: 'globe',
+    color: '#03C75A',
+    description: '사이드바·번역 지원 네이버 브라우저'
+  },
+
+  // 2. 필수 유틸리티 (10)
+  {
+    id: 'eartrumpet',
+    category: 'utilities',
+    name: 'EarTrumpet',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'File-New-Project.EarTrumpet',
+    url: 'https://eartrumpet.app/',
+    icons: [
+      'https://raw.githubusercontent.com/File-New-Project/EarTrumpet/master/EarTrumpet.Package/Assets/Square150x150Logo.scale-100.png',
+      'https://raw.githubusercontent.com/File-New-Project/EarTrumpet/master/EarTrumpet.Package/Assets/StoreLogo.scale-100.png',
+      'https://cdn.jsdelivr.net/gh/File-New-Project/EarTrumpet@master/EarTrumpet.Package/Assets/Square150x150Logo.scale-100.png'
+    ],
+    glyph: 'speaker',
+    color: '#6366F1',
+    description: '앱별 볼륨·출력 장치 개별 조절'
+  },
+  {
+    id: 'powertoys',
+    category: 'utilities',
+    name: 'Microsoft PowerToys',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Microsoft.PowerToys',
+    url: 'https://learn.microsoft.com/windows/powertoys/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/microsoft-powertoys.svg',
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/microsoft-powertoys.svg'
+    ],
+    glyph: 'grid',
+    color: '#2563EB',
+    description: '윈도우 공식 파워유저 유틸리티'
+  },
+  {
+    id: 'bandizip',
+    category: 'utilities',
+    name: '반디집',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Bandisoft.Bandizip',
+    url: 'https://www.bandisoft.com/bandizip/',
+    icons: [
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Bandizip_logo.png',
+      'https://www.google.com/s2/favicons?domain=bandisoft.com&sz=128'
+    ],
+    glyph: 'archive',
+    color: '#0EA5E9',
+    description: '가볍고 빠른 국산 압축 프로그램'
+  },
+  {
+    id: 'everything',
+    category: 'utilities',
+    name: 'Everything',
+    type: 'winget',
+    wingetId: 'voidtools.Everything',
+    url: 'https://www.voidtools.com/',
+    icons: ['https://www.google.com/s2/favicons?domain=voidtools.com&sz=128'],
+    glyph: 'search',
+    color: '#F59E0B',
+    description: '초고속 윈도우 파일 검색기'
+  },
+  {
+    id: 'ezclean',
+    category: 'utilities',
+    name: 'EzClean',
+    type: 'direct',
+    url: 'https://ezclean.info',
+    icons: ['https://www.google.com/s2/favicons?domain=ezclean.info&sz=128'],
+    glyph: 'sparkle',
+    color: '#10B981',
+    description: '임시 파일·레지스트리 간편 정리'
+  },
+  {
+    id: 'hitomi-downloader',
+    category: 'utilities',
+    name: 'Hitomi Downloader',
+    type: 'winget',
+    wingetId: 'KurtBestor.HitomiDownloader',
+    url: 'https://github.com/KurtBestor/Hitomi-Downloader/releases/latest',
+    icons: ['https://cdn.simpleicons.org/github/181717'],
+    glyph: 'download',
+    color: '#EC4899',
+    description: '이미지·영상 고속 일괄 다운로더'
+  },
+  {
+    id: 'nanazip',
+    category: 'utilities',
+    name: 'NanaZip',
+    type: 'winget',
+    wingetId: 'M2Team.NanaZip',
+    url: 'https://github.com/M2Team/NanaZip',
+    icons: ['https://www.google.com/s2/favicons?domain=nanazip.org&sz=128'],
+    glyph: 'archive',
+    color: '#3B82F6',
+    description: '윈도우 11 우클릭 지원 오픈소스 압축'
+  },
+  {
+    id: 'raidrive',
+    category: 'utilities',
+    name: 'RaiDrive',
+    type: 'winget',
+    wingetId: 'OpenBoxLab.RaiDrive',
+    url: 'https://www.raidrive.com/',
+    icons: ['https://www.google.com/s2/favicons?domain=raidrive.com&sz=128'],
+    glyph: 'cloud',
+    color: '#0284C7',
+    description: '클라우드·NAS 네트워크 드라이브 연결'
+  },
+  {
+    id: 'unigetui',
+    category: 'utilities',
+    name: 'UniGetUI',
+    type: 'winget',
+    wingetId: 'MartiCliment.UniGetUI',
+    url: 'https://www.marticliment.com/unigetui/',
+    icons: ['https://www.google.com/s2/favicons?domain=marticliment.com&sz=128'],
+    glyph: 'package',
+    color: '#0D9488',
+    description: 'winget 패키지 통합 관리 GUI'
+  },
+  {
+    id: 'memory-cleaner',
+    category: 'utilities',
+    name: '메모리클리너',
+    type: 'direct',
+    url: 'https://memorycleaner.kilho.net',
+    icons: ['https://www.google.com/s2/favicons?domain=kilho.net&sz=128'],
+    glyph: 'chip',
+    color: '#14B8A6',
+    description: '불필요한 RAM 점유율 즉시 정리'
+  },
+
+  // 3. 메신저 · 협업 (6)
+  {
+    id: 'discord',
+    category: 'communication',
+    name: 'Discord',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Discord.Discord',
+    url: 'https://discord.com/',
+    icons: [
+      'https://api.iconify.design/logos/discord-icon.svg',
+      'https://cdn.simpleicons.org/discord'
+    ],
+    glyph: 'chat',
+    color: '#5865F2',
+    description: '음성·채팅 올인원 커뮤니티'
+  },
+  {
+    id: 'kakaotalk',
+    category: 'communication',
+    name: '카카오톡',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Kakao.KakaoTalk',
+    url: 'https://www.kakaocorp.com/page/service/service/KakaoTalk',
+    icons: ['https://cdn.simpleicons.org/kakaotalk/3C1E1E'],
+    iconBg: '#FEE500',
+    glyph: 'chat',
+    color: '#3C1E1E',
+    description: '국내 필수 PC 메신저'
+  },
+  {
+    id: 'discord-ptb',
+    category: 'communication',
+    name: 'Discord PTB',
+    type: 'winget',
+    wingetId: 'Discord.Discord.PTB',
+    url: 'https://discord.com/',
+    icons: [
+      'https://cdn.simpleicons.org/discord/5865F2',
+      'https://api.iconify.design/logos/discord-icon.svg'
+    ],
+    glyph: 'chat',
+    color: '#5865F2',
+    description: 'Discord 공개 테스트 빌드'
+  },
+  {
+    id: 'slack',
+    category: 'communication',
+    name: 'Slack',
+    type: 'winget',
+    wingetId: 'SlackTechnologies.Slack',
+    url: 'https://slack.com/',
+    icons: [
+      'https://api.iconify.design/logos/slack-icon.svg',
+      'https://cdn.simpleicons.org/slack'
+    ],
+    glyph: 'chat',
+    color: '#4A154B',
+    description: '채널 중심 팀 협업 메신저'
+  },
+  {
+    id: 'teamspeak',
+    category: 'communication',
+    name: 'TeamSpeak',
+    type: 'winget',
+    wingetId: 'TeamSpeakSystems.TeamSpeakClient',
+    url: 'https://www.teamspeak.com/',
+    icons: [
+      'https://cdn.simpleicons.org/teamspeak',
+      'https://api.iconify.design/simple-icons/teamspeak.svg',
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/teamspeak.svg'
+    ],
+    glyph: 'chat',
+    color: '#2580C3',
+    description: '저지연 게이밍 전용 음성 채팅'
+  },
+  {
+    id: 'zoom',
+    category: 'communication',
+    name: 'Zoom',
+    type: 'winget',
+    wingetId: 'Zoom.Zoom',
+    url: 'https://zoom.us/',
+    icons: [
+      'https://api.iconify.design/logos/zoom-icon.svg',
+      'https://cdn.simpleicons.org/zoom'
+    ],
+    glyph: 'chat',
+    color: '#2D8CFF',
+    description: '온라인 화상 회의 클라이언트'
+  },
+
+  // 4. 미디어 · 캡처 (11)
+  {
+    id: 'potplayer',
+    category: 'media',
+    name: '팟플레이어',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Daum.PotPlayer',
+    url: 'https://potplayer.tv/',
+    icons: [
+      'https://commons.wikimedia.org/wiki/Special:FilePath/PotPlayer_logo_(2017).png',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/Potplayer_Logo.png',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/PotPlayer_logo_(legacy).svg'
+    ],
+    glyph: 'play',
+    color: '#F59E0B',
+    description: '고성능 무료 동영상 플레이어'
+  },
+  {
+    id: 'aimp',
+    category: 'media',
+    name: 'AIMP',
+    type: 'winget',
+    wingetId: 'AIMP.AIMP',
+    url: 'https://www.aimp.ru/',
+    icons: [
+      'https://cdn.simpleicons.org/aimp',
+      'https://www.google.com/s2/favicons?domain=aimp.ru&sz=128'
+    ],
+    glyph: 'play',
+    color: '#EA580C',
+    description: '가벼운 고음질 로컬 음악 플레이어'
+  },
+  {
+    id: 'apple-music',
+    category: 'media',
+    name: 'Apple Music',
+    type: 'winget',
+    wingetId: 'Apple.AppleMusic',
+    url: 'https://music.apple.com/',
+    icons: ['https://cdn.simpleicons.org/applemusic/ffffff'],
+    iconBg: '#FA243C',
+    glyph: 'play',
+    color: '#FFFFFF',
+    description: '무손실 음원 지원 Apple Music 앱'
+  },
+  {
+    id: 'elgato-wavelink',
+    category: 'media',
+    name: 'Elgato Wave Link',
+    type: 'winget',
+    wingetId: 'Elgato.WaveLink',
+    url: 'https://www.elgato.com/wave-link',
+    icons: [
+      'https://cdn.simpleicons.org/elgato',
+      'https://www.google.com/s2/favicons?domain=elgato.com&sz=128'
+    ],
+    glyph: 'speaker',
+    color: '#1D4ED8',
+    description: '방송용 멀티 채널 오디오 믹서'
+  },
+  {
+    id: 'foobar2000',
+    category: 'media',
+    name: 'foobar2000',
+    type: 'winget',
+    wingetId: 'PeterPawlowski.foobar2000',
+    url: 'https://www.foobar2000.org/',
+    icons: [
+      'https://cdn.simpleicons.org/foobar2000',
+      'https://www.google.com/s2/favicons?domain=foobar2000.org&sz=128'
+    ],
+    glyph: 'play',
+    color: '#52525B',
+    description: '초경량 커스텀 로컬 음악 플레이어'
+  },
+  {
+    id: 'melon-player',
+    category: 'media',
+    name: 'Melon Player',
+    type: 'winget',
+    wingetId: 'KakaoEntertainmentCorp.MelonPlayer',
+    url: 'https://www.melon.com/',
+    icons: [
+      'https://www.google.com/s2/favicons?domain=melon.com&sz=128'
+    ],
+    glyph: 'play',
+    color: '#00CD3C',
+    description: '국내 대표 음원 스트리밍 플레이어'
+  },
+  {
+    id: 'obs',
+    category: 'media',
+    name: 'OBS Studio',
+    type: 'winget',
+    wingetId: 'OBSProject.OBSStudio',
+    url: 'https://obsproject.com/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/obs-studio.svg',
+      'https://cdn.simpleicons.org/obsstudio'
+    ],
+    glyph: 'play',
+    color: '#18181B',
+    description: '고화질 화면 녹화·스트리밍 도구'
+  },
+  {
+    id: 'picpick',
+    category: 'media',
+    name: 'PicPick',
+    type: 'winget',
+    wingetId: 'NGWIN.PicPick',
+    url: 'https://picpick.app/ko/',
+    icons: ['https://www.google.com/s2/favicons?domain=picpick.app&sz=128'],
+    glyph: 'palette',
+    color: '#0EA5E9',
+    description: '화면 캡처·이미지 편집 올인원 툴'
+  },
+  {
+    id: 'sharex',
+    category: 'media',
+    name: 'ShareX',
+    type: 'winget',
+    wingetId: 'ShareX.ShareX',
+    url: 'https://getsharex.com/',
+    icons: [
+      'https://cdn.simpleicons.org/sharex',
+      'https://www.google.com/s2/favicons?domain=getsharex.com&sz=128'
+    ],
+    glyph: 'palette',
+    color: '#0284C7',
+    description: '스크롤 캡처·GIF 녹화·OCR 지원'
+  },
+  {
+    id: 'spotify',
+    category: 'media',
+    name: 'Spotify',
+    type: 'winget',
+    wingetId: 'Spotify.Spotify',
+    url: 'https://open.spotify.com/',
+    icons: [
+      'https://api.iconify.design/logos/spotify-icon.svg',
+      'https://cdn.simpleicons.org/spotify'
+    ],
+    glyph: 'play',
+    color: '#1DB954',
+    description: '글로벌 음악 스트리밍 데스크톱 앱'
+  },
+  {
+    id: 'vlc',
+    category: 'media',
+    name: 'VLC',
+    type: 'winget',
+    wingetId: 'VideoLAN.VLC',
+    url: 'https://www.videolan.org/vlc/',
+    icons: [
+      'https://cdn.simpleicons.org/vlcmediaplayer',
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vlc.svg'
+    ],
+    glyph: 'play',
+    color: '#F97316',
+    description: '모든 포맷 지원 오픈소스 플레이어'
+  },
+
+  // 5. 문서 · 생산성 (6)
+  {
+    id: 'notepadpp',
+    category: 'productivity',
+    name: 'Notepad++',
+    recommended: true,
+    type: 'winget',
+    wingetId: 'Notepad++.Notepad++',
+    url: 'https://notepad-plus-plus.org/',
+    icons: [
+      'https://cdn.simpleicons.org/notepadplusplus',
+      'https://www.google.com/s2/favicons?domain=notepad-plus-plus.org&sz=128'
+    ],
+    glyph: 'doc',
+    color: '#65A30D',
+    description: '가벼운 코드·텍스트 편집기'
+  },
+  {
+    id: 'ezpdf',
+    category: 'productivity',
+    name: 'ezPDF Editor 3.0',
+    type: 'direct',
+    url: 'https://www.ezpdf.co.kr/main.do#editor30',
+    icons: ['https://www.google.com/s2/favicons?domain=ezpdf.co.kr&sz=128'],
+    glyph: 'doc',
+    color: '#DC2626',
+    description: 'PDF 편집·병합·문서 변환기'
+  },
+  {
+    id: 'libreoffice',
+    category: 'productivity',
+    name: 'LibreOffice',
+    type: 'winget',
+    wingetId: 'TheDocumentFoundation.LibreOffice',
+    url: 'https://www.libreoffice.org/',
+    icons: ['https://cdn.simpleicons.org/libreoffice'],
+    glyph: 'doc',
+    color: '#16A34A',
+    description: '무료 오픈소스 오피스 스위트'
+  },
+  {
+    id: 'notion',
+    category: 'productivity',
+    name: 'Notion',
+    type: 'winget',
+    wingetId: 'Notion.Notion',
+    url: 'https://www.notion.so/',
+    icons: [
+      'https://api.iconify.design/logos/notion-icon.svg',
+      'https://cdn.simpleicons.org/notion'
+    ],
+    glyph: 'doc',
+    color: '#18181B',
+    description: '문서·DB 올인원 워크스페이스'
+  },
+  {
+    id: 'obsidian',
+    category: 'productivity',
+    name: 'Obsidian',
+    type: 'winget',
+    wingetId: 'Obsidian.Obsidian',
+    url: 'https://obsidian.md/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/obsidian.svg',
+      'https://cdn.simpleicons.org/obsidian'
+    ],
+    glyph: 'doc',
+    color: '#7C3AED',
+    description: '로컬 마크다운 지식 관리 노트'
+  },
+  {
+    id: 'sumatrapdf',
+    category: 'productivity',
+    name: 'SumatraPDF',
+    type: 'winget',
+    wingetId: 'SumatraPDF.SumatraPDF',
+    url: 'https://www.sumatrapdfreader.org/',
+    icons: ['https://www.google.com/s2/favicons?domain=sumatrapdfreader.org&sz=128'],
+    glyph: 'book',
+    color: '#D97706',
+    description: '초경량 PDF·EPUB 뷰어'
+  },
+
+  // 6. 게이밍 · 런타임 (13)
+  {
+    id: 'battlenet',
+    category: 'gaming',
+    name: 'Battle.net',
+    type: 'winget',
+    wingetId: 'Blizzard.BattleNet',
+    url: 'https://www.blizzard.com/',
+    icons: [
+      'https://cdn.simpleicons.org/battledotnet',
+      'https://www.google.com/s2/favicons?domain=battle.net&sz=128'
+    ],
+    glyph: 'gamepad',
+    color: '#0074E0',
+    description: '블리자드 게임 통합 런처'
+  },
+  {
+    id: 'epic',
+    category: 'gaming',
+    name: 'Epic Games Launcher',
+    type: 'winget',
+    wingetId: 'EpicGames.EpicGamesLauncher',
+    url: 'https://store.epicgames.com/',
+    icons: ['https://cdn.simpleicons.org/epicgames'],
+    glyph: 'gamepad',
+    color: '#27272A',
+    description: '에픽게임즈 스토어·무료 게임 런처'
+  },
+  {
+    id: 'exitlag',
+    category: 'gaming',
+    name: 'ExitLag',
+    type: 'winget',
+    wingetId: 'ExitLag.ExitLag',
+    url: 'https://www.exitlag.com/download',
+    icons: ['https://www.google.com/s2/favicons?domain=exitlag.com&sz=128'],
+    glyph: 'bolt',
+    color: '#E11D48',
+    description: '해외 게임 핑 최적화 게이밍 VPN'
+  },
+  {
+    id: 'gearup',
+    category: 'gaming',
+    name: 'GearUP Booster',
+    type: 'direct',
+    url: 'https://www.gearupbooster.com',
+    icons: ['https://www.google.com/s2/favicons?domain=gearupbooster.com&sz=128'],
+    glyph: 'rocket',
+    color: '#EA580C',
+    description: '온라인 게임 핑·지터 저감 부스터'
+  },
+  {
+    id: 'modrinth',
+    category: 'gaming',
+    name: 'Modrinth Launcher',
+    type: 'winget',
+    wingetId: 'Modrinth.ModrinthApp',
+    url: 'https://modrinth.com/app',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/modrinth.svg',
+      'https://cdn.simpleicons.org/modrinth'
+    ],
+    glyph: 'gamepad',
+    color: '#1BD96A',
+    description: '마인크래프트 모드 원클릭 런처'
+  },
+  {
+    id: 'noping',
+    category: 'gaming',
+    name: 'NoPing',
+    type: 'direct',
+    url: 'https://noping.com',
+    icons: ['https://www.google.com/s2/favicons?domain=noping.com&sz=128'],
+    glyph: 'signal',
+    color: '#22C55E',
+    description: '최단 경로 게임 핑 개선 터널링'
+  },
+  {
+    id: 'nvidia-app',
+    category: 'gaming',
+    name: 'Nvidia App',
+    type: 'direct',
+    url: 'https://www.nvidia.com/ko-kr/software/nvidia-app/',
+    icons: ['https://cdn.simpleicons.org/nvidia'],
+    glyph: 'chip',
+    color: '#76B900',
+    description: '지포스 드라이버·녹화·최적화 앱'
+  },
+  {
+    id: 'osu',
+    category: 'gaming',
+    name: 'osu!',
+    type: 'winget',
+    wingetId: 'ppy.osu',
+    url: 'https://osu.ppy.sh/',
+    icons: ['https://cdn.simpleicons.org/osu'],
+    glyph: 'gamepad',
+    color: '#FF66AA',
+    description: '무료 오픈소스 PC 리듬 게임'
+  },
+  {
+    id: 'outplayed',
+    category: 'gaming',
+    name: 'OutPlayed',
+    type: 'direct',
+    url: 'https://outplayed.tv',
+    icons: [
+      'https://cdn.simpleicons.org/overwolf',
+      'https://www.google.com/s2/favicons?domain=outplayed.tv&sz=128'
+    ],
+    glyph: 'play',
+    color: '#EF4444',
+    description: '게임 킬·하이라이트 자동 녹화'
+  },
+  {
+    id: 'riot-client',
+    category: 'gaming',
+    name: 'Riot Client',
+    type: 'winget',
+    wingetId: 'RiotGames.Valorant.Live',
+    url: 'https://www.riotgames.com/ko',
+    icons: ['https://cdn.simpleicons.org/riotgames'],
+    glyph: 'gamepad',
+    color: '#D13639',
+    description: '롤·발로란트 라이엇 통합 런처'
+  },
+  {
+    id: 'steam',
+    category: 'gaming',
+    name: 'Steam',
+    type: 'winget',
+    wingetId: 'Valve.Steam',
+    url: 'https://store.steampowered.com/',
+    icons: [
+      'https://cdn.simpleicons.org/steam',
+      'https://api.iconify.design/logos/steam.svg'
+    ],
+    glyph: 'gamepad',
+    color: '#1B2838',
+    description: 'PC 최대 디지털 게임 스토어'
+  },
+  {
+    id: 'valorant-tracker',
+    category: 'gaming',
+    name: 'Valorant Tracker',
+    type: 'direct',
+    url: 'https://tracker.gg/valorant/app',
+    icons: [
+      'https://cdn.simpleicons.org/valorant',
+      'https://www.google.com/s2/favicons?domain=tracker.gg&sz=128'
+    ],
+    glyph: 'gamepad',
+    color: '#FF4655',
+    description: '발로란트 실시간 전적 오버레이'
+  },
+  {
+    id: 'vcredist',
+    category: 'gaming',
+    name: 'VC++ 2015-2022 (x64)',
+    type: 'winget',
+    wingetId: 'Microsoft.VCRedist.2015+.x64',
+    url: 'https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist',
+    icons: [
+      'https://api.iconify.design/logos/microsoft-icon.svg',
+      'https://api.iconify.design/logos/c-plusplus.svg'
+    ],
+    glyph: 'package',
+    color: '#6D28D9',
+    description: '게임·앱 실행 필수 C++ 런타임'
+  },
+
+  // 7. 보안 · 네트워크 (11)
+  {
+    id: 'tablecloth',
+    category: 'security',
+    name: 'TableCloth (식탁보)',
+    recommended: true,
+    type: 'direct',
+    requiresSandbox: true,
+    url: 'https://yourtablecloth.app',
+    preCommand:
+      'Enable-WindowsOptionalFeature -FeatureName "Containers-DisposableClientVM" -All -Online -NoRestart',
+    icons: ['https://www.google.com/s2/favicons?domain=yourtablecloth.app&sz=128'],
+    glyph: 'shield',
+    color: '#0D9488',
+    description: '은행 보안프로그램 격리 실행'
+  },
+  {
+    id: '1password',
+    category: 'security',
+    name: '1Password',
+    type: 'winget',
+    wingetId: 'AgileBits.1Password',
+    url: 'https://1password.com/',
+    icons: [
+      'https://api.iconify.design/logos/1password-icon.svg',
+      'https://cdn.simpleicons.org/1password'
+    ],
+    glyph: 'shield',
+    color: '#0094F5',
+    description: '패스키·비밀번호 통합 관리자'
+  },
+  {
+    id: 'bitwarden',
+    category: 'security',
+    name: 'Bitwarden',
+    type: 'winget',
+    wingetId: 'Bitwarden.Bitwarden',
+    url: 'https://bitwarden.com/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bitwarden.svg',
+      'https://cdn.simpleicons.org/bitwarden'
+    ],
+    glyph: 'shield',
+    color: '#175DDC',
+    description: '오픈소스 비밀번호·2FA 관리자'
+  },
+  {
+    id: 'warp',
+    category: 'security',
+    name: 'Cloudflare WARP',
+    type: 'winget',
+    wingetId: 'Cloudflare.Warp',
+    url: 'https://one.one.one.one/',
+    icons: [
+      'https://api.iconify.design/logos/cloudflare-icon.svg',
+      'https://cdn.simpleicons.org/cloudflare'
+    ],
+    glyph: 'cloud',
+    color: '#F38020',
+    description: '1.1.1.1 DNS 암호화·우회 클라이언트'
+  },
+  {
+    id: 'expressvpn',
+    category: 'security',
+    name: 'ExpressVPN',
+    type: 'winget',
+    wingetId: 'ExpressVPN.ExpressVPN',
+    url: 'https://www.expressvpn.com/',
+    icons: ['https://cdn.simpleicons.org/expressvpn'],
+    glyph: 'shield',
+    color: '#DA3940',
+    description: '고속 글로벌 서버 보안 VPN'
+  },
+  {
+    id: 'localsend',
+    category: 'security',
+    name: 'LocalSend',
+    type: 'winget',
+    wingetId: 'LocalSend.LocalSend',
+    url: 'https://localsend.org/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/localsend.svg',
+      'https://www.google.com/s2/favicons?domain=localsend.org&sz=128'
+    ],
+    glyph: 'signal',
+    color: '#10B981',
+    description: '같은 와이파이 기기 간 파일 전송'
+  },
+  {
+    id: 'nordvpn',
+    category: 'security',
+    name: 'NordVPN',
+    type: 'winget',
+    wingetId: 'NordVPN.NordVPN',
+    url: 'https://nordvpn.com/',
+    icons: ['https://cdn.simpleicons.org/nordvpn'],
+    glyph: 'shield',
+    color: '#4687FF',
+    description: '위협 방지 지원 글로벌 보안 VPN'
+  },
+  {
+    id: 'parsec',
+    category: 'security',
+    name: 'Parsec',
+    type: 'winget',
+    wingetId: 'Parsec.Parsec',
+    url: 'https://parsec.app/',
+    icons: ['https://cdn.simpleicons.org/parsec'],
+    glyph: 'signal',
+    color: '#E11D48',
+    description: '60fps 초저지연 원격 제어·게이밍'
+  },
+  {
+    id: 'rustdesk',
+    category: 'security',
+    name: 'RustDesk',
+    type: 'direct',
+    url: 'https://github.com/rustdesk/rustdesk/releases/latest',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/rustdesk.svg',
+      'https://cdn.simpleicons.org/rustdesk'
+    ],
+    glyph: 'signal',
+    color: '#2563EB',
+    description: '오픈소스 원격 데스크톱 제어'
+  },
+  {
+    id: 'surfshark',
+    category: 'security',
+    name: 'Surfshark',
+    type: 'winget',
+    wingetId: 'Surfshark.Surfshark',
+    url: 'https://surfshark.com/',
+    icons: ['https://cdn.simpleicons.org/surfshark'],
+    glyph: 'shield',
+    color: '#1EC9C3',
+    description: '무제한 기기 연결 지원 보안 VPN'
+  },
+  {
+    id: 'tailscale',
+    category: 'security',
+    name: 'Tailscale',
+    type: 'winget',
+    wingetId: 'Tailscale.Tailscale',
+    url: 'https://tailscale.com/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tailscale.svg',
+      'https://cdn.simpleicons.org/tailscale'
+    ],
+    glyph: 'signal',
+    color: '#27272A',
+    description: '간편한 개인 기기·서버 메시 VPN'
+  },
+
+  // 8. 하드웨어 · 시스템 점검 (9)
+  {
+    id: 'logitech-omm',
+    category: 'hardware',
+    name: 'Logitech Onboard Memory Manager',
+    recommended: true,
+    type: 'direct',
+    url: 'https://support.logi.com/hc/en-sg/articles/360059641133-Onboard-Memory-Manager',
+    icons: [
+      'https://cdn.simpleicons.org/logitechg',
+      'https://cdn.simpleicons.org/logitech'
+    ],
+    glyph: 'chip',
+    color: '#00B8FC',
+    description: '로지텍 마우스 온보드 설정기'
+  },
+  {
+    id: 'amd-chipset',
+    category: 'hardware',
+    name: 'AMD Chipset Driver',
+    type: 'direct',
+    url: 'https://www.amd.com/ko/support/download/drivers.html',
+    icons: ['https://cdn.simpleicons.org/amd'],
+    glyph: 'chip',
+    color: '#ED1C24',
+    description: '라이젠 CPU 공식 칩셋 드라이버'
+  },
+  {
+    id: 'cpuz',
+    category: 'hardware',
+    name: 'CPU-Z',
+    type: 'winget',
+    wingetId: 'CPUID.CPU-Z',
+    url: 'https://www.cpuid.com/softwares/cpu-z.html',
+    icons: ['https://www.google.com/s2/favicons?domain=cpuid.com&sz=128'],
+    glyph: 'chip',
+    color: '#7C3AED',
+    description: 'CPU·메인보드·RAM 사양 확인'
+  },
+  {
+    id: 'crystaldiskinfo',
+    category: 'hardware',
+    name: 'CrystalDiskInfo',
+    type: 'winget',
+    wingetId: 'CrystalDewWorld.CrystalDiskInfo',
+    url: 'https://crystalmark.info/en/software/crystaldiskinfo/',
+    icons: ['https://www.google.com/s2/favicons?domain=crystalmark.info&sz=128'],
+    glyph: 'disk',
+    color: '#0284C7',
+    description: 'SSD·HDD 수명 및 온도 점검'
+  },
+  {
+    id: 'hwinfo',
+    category: 'hardware',
+    name: 'HWiNFO',
+    type: 'winget',
+    wingetId: 'REALiX.HWiNFO',
+    url: 'https://www.hwinfo.com/',
+    icons: ['https://www.google.com/s2/favicons?domain=hwinfo.com&sz=128'],
+    glyph: 'gauge',
+    color: '#0369A1',
+    description: 'CPU·GPU 정밀 센서 모니터링'
+  },
+  {
+    id: 'logitech-ghub',
+    category: 'hardware',
+    name: 'Logitech G Hub',
+    type: 'winget',
+    wingetId: 'Logitech.GHUB',
+    url: 'https://www.logitechg.com/ko-kr/innovation/g-hub.html',
+    icons: ['https://cdn.simpleicons.org/logitechg'],
+    glyph: 'gamepad',
+    color: '#0096D6',
+    description: '로지텍 G 주변기기 통합 제어'
+  },
+  {
+    id: 'occt',
+    category: 'hardware',
+    name: 'OCCT',
+    type: 'winget',
+    wingetId: 'OCBase.OCCT.Personal',
+    url: 'https://www.ocbase.com/',
+    icons: ['https://www.google.com/s2/favicons?domain=ocbase.com&sz=128'],
+    glyph: 'gauge',
+    color: '#DC2626',
+    description: 'CPU·GPU·RAM 안정성 부하 테스트'
+  },
+  {
+    id: 'steelseries-gg',
+    category: 'hardware',
+    name: 'SteelSeries GG',
+    type: 'winget',
+    wingetId: 'SteelSeries.GG',
+    url: 'https://steelseries.com/gg',
+    icons: ['https://cdn.simpleicons.org/steelseries'],
+    glyph: 'gamepad',
+    color: '#FF5200',
+    description: '스틸시리즈 기기·Sonar 믹서'
+  },
+  {
+    id: 'wiztree',
+    category: 'hardware',
+    name: 'WizTree',
+    type: 'winget',
+    wingetId: 'AntibodySoftware.WizTree',
+    url: 'https://diskanalyzer.com/',
+    icons: ['https://www.google.com/s2/favicons?domain=diskanalyzer.com&sz=128'],
+    glyph: 'disk',
+    color: '#16A34A',
+    description: '초고속 디스크 용량 트리맵 분석'
+  },
+
+  // 9. 개발 도구 · 터미널 (7)
+  {
+    id: 'antigravity',
+    category: 'dev',
+    name: 'Antigravity',
+    type: 'winget',
+    wingetId: 'Google.Antigravity',
+    url: 'https://antigravity.google/',
+    icons: [
+      'https://api.iconify.design/logos/google-icon.svg',
+      'https://cdn.simpleicons.org/google'
+    ],
+    glyph: 'sparkle',
+    color: '#4285F4',
+    description: 'Google 에이전트 AI 개발 환경'
+  },
+  {
+    id: 'claude-code',
+    category: 'dev',
+    name: 'Claude Code',
+    type: 'winget',
+    wingetId: 'Anthropic.ClaudeCode',
+    url: 'https://docs.anthropic.com/en/docs/claude-code',
+    icons: [
+      'https://cdn.simpleicons.org/claude/D97757',
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/claude-ai.svg'
+    ],
+    glyph: 'terminal',
+    color: '#D97757',
+    description: '터미널 기반 AI 코딩 에이전트'
+  },
+  {
+    id: 'docker',
+    category: 'dev',
+    name: 'Docker Desktop',
+    type: 'winget',
+    wingetId: 'Docker.DockerDesktop',
+    url: 'https://www.docker.com/products/docker-desktop/',
+    icons: [
+      'https://api.iconify.design/logos/docker-icon.svg',
+      'https://cdn.simpleicons.org/docker'
+    ],
+    glyph: 'package',
+    color: '#2496ED',
+    description: 'WSL2 기반 컨테이너 실행 환경'
+  },
+  {
+    id: 'git',
+    category: 'dev',
+    name: 'Git',
+    type: 'winget',
+    wingetId: 'Git.Git',
+    url: 'https://git-scm.com/',
+    icons: [
+      'https://api.iconify.design/logos/git-icon.svg',
+      'https://cdn.simpleicons.org/git'
+    ],
+    glyph: 'terminal',
+    color: '#F05032',
+    description: '분산 버전 관리 및 Git Bash'
+  },
+  {
+    id: 'termius',
+    category: 'dev',
+    name: 'Termius',
+    type: 'winget',
+    wingetId: 'Termius.Termius',
+    url: 'https://termius.com/',
+    icons: ['https://cdn.simpleicons.org/termius'],
+    glyph: 'terminal',
+    color: '#10B981',
+    description: '모던 SSH·SFTP 원격 클라이언트'
+  },
+  {
+    id: 'vscode',
+    category: 'dev',
+    name: 'Visual Studio Code',
+    type: 'winget',
+    wingetId: 'Microsoft.VisualStudioCode',
+    url: 'https://code.visualstudio.com/',
+    icons: [
+      'https://api.iconify.design/logos/visual-studio-code.svg',
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vscode.svg'
+    ],
+    glyph: 'terminal',
+    color: '#007ACC',
+    description: '표준 코드 에디터·확장 생태계'
+  },
+  {
+    id: 'windows-terminal',
+    category: 'dev',
+    name: 'Windows Terminal',
+    type: 'winget',
+    wingetId: 'Microsoft.WindowsTerminal',
+    url: 'https://github.com/microsoft/terminal',
+    icons: ['https://api.iconify.design/logos/microsoft-windows-icon.svg'],
+    glyph: 'terminal',
+    color: '#27272A',
+    description: '멀티 탭 통합 윈도우 터미널'
+  },
+
+  // 10. AI 데스크톱 앱 (5)
+  {
+    id: 'chatgpt',
+    category: 'ai',
+    name: 'ChatGPT',
+    type: 'winget',
+    wingetId: 'OpenAI.ChatGPT',
+    url: 'https://openai.com/chatgpt/desktop/',
+    icons: [
+      'https://api.iconify.design/logos/openai-icon.svg',
+      'https://cdn.simpleicons.org/openai'
+    ],
+    glyph: 'sparkle',
+    color: '#10A37F',
+    description: 'OpenAI 공식 AI 데스크톱 앱'
+  },
+  {
+    id: 'claude',
+    category: 'ai',
+    name: 'Claude',
+    type: 'winget',
+    wingetId: 'Anthropic.Claude',
+    url: 'https://claude.ai/download',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/claude-ai.svg',
+      'https://cdn.simpleicons.org/claude'
+    ],
+    glyph: 'sparkle',
+    color: '#D97757',
+    description: 'Anthropic 공식 AI 데스크톱 앱'
+  },
+  {
+    id: 'gemini',
+    category: 'ai',
+    name: 'Gemini',
+    type: 'direct',
+    url: 'https://gemini.google.com',
+    icons: [
+      'https://api.iconify.design/logos/google-gemini.svg',
+      'https://cdn.simpleicons.org/googlegemini'
+    ],
+    glyph: 'sparkle',
+    color: '#4E86F5',
+    description: 'Google Gemini 공식 AI 웹 앱'
+  },
+  {
+    id: 'lmstudio',
+    category: 'ai',
+    name: 'LM Studio',
+    type: 'winget',
+    wingetId: 'ElementLabs.LMStudio',
+    url: 'https://lmstudio.ai/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/lm-studio.svg',
+      'https://www.google.com/s2/favicons?domain=lmstudio.ai&sz=128'
+    ],
+    glyph: 'sparkle',
+    color: '#6366F1',
+    description: 'GUI 기반 로컬 LLM 실행기'
+  },
+  {
+    id: 'ollama',
+    category: 'ai',
+    name: 'Ollama',
+    type: 'winget',
+    wingetId: 'Ollama.Ollama',
+    url: 'https://ollama.com/',
+    icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/ollama.svg',
+      'https://cdn.simpleicons.org/ollama'
+    ],
+    glyph: 'terminal',
+    color: '#18181B',
+    description: 'CLI 기반 로컬 LLM 실행 엔진'
+  }
+];
+
+const RAW_TWEAKS = [
+  {
+    id: 'fileExt',
+    title: '파일 확장명 표시',
+    description: '탐색기에서 .exe, .zip 등 모든 파일의 확장자를 표시합니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v HideFileExt /t REG_DWORD /d 0 /f'
+    ]
+  },
+  {
+    id: 'hiddenFiles',
+    title: '숨김 파일 및 폴더 표시',
+    description: 'AppData 등 숨김 처리된 시스템 폴더와 파일을 표시합니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v Hidden /t REG_DWORD /d 1 /f'
+    ]
+  },
+  {
+    id: 'thisPC',
+    title: "탐색기 실행 시 '내 PC'로 열기",
+    description: '탐색기 실행 시 홈(즐겨찾기) 대신 드라이브 목록이 보이는 내 PC로 엽니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v LaunchTo /t REG_DWORD /d 1 /f'
+    ]
+  },
+  {
+    id: 'disableQuickAccessRecent',
+    title: '탐색기 즐겨찾기 최근 파일 · 자주 사용 폴더 표시 끄기',
+    description: '파일 탐색기 홈 및 즐겨찾기에 최근 열어본 파일과 자주 사용하는 폴더 기록을 숨깁니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer" /v ShowRecent /t REG_DWORD /d 0 /f',
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer" /v ShowFrequent /t REG_DWORD /d 0 /f'
+    ]
+  },
+  {
+    id: 'taskbarLeft',
+    title: '작업 표시줄 버튼 왼쪽 정렬',
+    description: 'Windows 11 기본 중앙 정렬인 시작 메뉴와 작업 표시줄 아이콘을 왼쪽으로 정렬합니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarAl /t REG_DWORD /d 0 /f'
+    ]
+  },
+  {
+    id: 'hideWidgets',
+    title: '작업 표시줄 위젯 숨기기',
+    description: '작업 표시줄의 뉴스·날씨 위젯 아이콘을 숨겨 공간을 확보합니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 0 /f'
+    ]
+  },
+  {
+    id: 'hideSearch',
+    title: '작업 표시줄 검색 상자 숨기기',
+    description: '작업 표시줄의 검색 입력창과 돋보기 아이콘을 숨겨 깔끔하게 유지합니다.',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search" /v SearchboxTaskbarMode /t REG_DWORD /d 0 /f'
+    ]
+  },
+  {
+    id: 'taskbarDateDay',
+    title: '작업 표시줄 날짜·시간에 1글자 요일 추가',
+    description: '우측 하단 시계의 짧은 날짜 형식에 1글자 요일(yyyy-MM-dd ddd)을 함께 표시합니다.',
+    explorerRestart: true,
+    commands: [
+      'Set-ItemProperty -Path "HKCU:\\Control Panel\\International" -Name "sShortDate" -Value "yyyy-MM-dd ddd"'
+    ]
+  },
+  {
+    id: 'disableHibernate',
+    title: '최대 절전 모드 비활성화',
+    description: '최대 절전 모드를 끄고 C드라이브의 hiberfil.sys 점유 용량을 즉시 확보합니다.',
+    explorerRestart: false,
+    commands: ['powercfg -h off']
+  },
+  {
+    id: 'highPerfPower',
+    title: '고성능 / 최고의 성능 전원 옵션 활성화',
+    description: '숨겨진 최고의 성능 전원 관리 옵션을 추가하고 즉시 활성화합니다.',
+    explorerRestart: false,
+    commands: [
+      '$perfOut = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61',
+      'if ($perfOut -match "([0-9a-fA-F-]{36})") { powercfg /setactive $matches[1] } else { powercfg /setactive SCHEME_MIN }'
+    ]
+  },
+  {
+    id: 'disableDisplaySleep',
+    title: '디스플레이 일정 시간 후 꺼짐 비활성화',
+    description: '전원 연결 및 배터리 사용 시 화면 자동 꺼짐 시간을 모두 안 함(0)으로 설정합니다.',
+    explorerRestart: false,
+    commands: [
+      'powercfg /change monitor-timeout-ac 0',
+      'powercfg /change monitor-timeout-dc 0'
+    ]
+  },
+  {
+    id: 'mouseAccelOff',
+    title: '마우스 가속(포인터 정확도 향상) 끄기',
+    description: 'FPS 게임 및 정밀 작업을 위해 이동 거리에 비례하는 1:1 마우스 감도를 유지합니다.',
+    explorerRestart: false,
+    commands: [
+      'reg add "HKCU\\Control Panel\\Mouse" /v MouseSpeed /t REG_SZ /d "0" /f',
+      'reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold1 /t REG_SZ /d "0" /f',
+      'reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold2 /t REG_SZ /d "0" /f'
+    ]
+  },
+  {
+    id: 'keyboardFast',
+    title: '키보드 재입력 시간(가장 짧게) · 반복 속도(가장 빠름) 설정',
+    description: '백스페이스 및 방향키 연타 반응이 지연 없이 즉시 입력되도록 반복 속도를 최대로 높입니다.',
+    explorerRestart: false,
+    commands: [
+      'reg add "HKCU\\Control Panel\\Keyboard" /v KeyboardDelay /t REG_SZ /d "0" /f',
+      'reg add "HKCU\\Control Panel\\Keyboard" /v KeyboardSpeed /t REG_SZ /d "31" /f'
+    ]
+  },
+  {
+    id: 'disableGameDvr',
+    title: 'GameDVR 및 백그라운드 게임 녹화 비활성화',
+    description: '게임 프레임 드랍과 스터터링을 유발하는 Xbox Game Bar 백그라운드 녹화를 끕니다.',
+    explorerRestart: false,
+    commands: [
+      'Set-ItemProperty -Path "HKCU:\\System\\GameConfigStore" -Name "GameDVR_Enabled" -Type DWord -Value 0 -Force',
+      'New-Item -Path "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR" -Force | Out-Null',
+      'Set-ItemProperty -Path "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR" -Name "AppCaptureEnabled" -Type DWord -Value 0 -Force',
+      'New-Item -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR" -Force | Out-Null',
+      'Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR" -Name "AllowGameDVR" -Type DWord -Value 0 -Force'
+    ]
+  },
+  {
+    id: 'disableAdId',
+    title: '맞춤형 광고 ID 비활성화',
+    description: '앱 간 활동 추적을 통한 맞춤형 광고 식별자 수집을 비활성화합니다.',
+    explorerRestart: false,
+    commands: [
+      'New-Item -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo" -Force | Out-Null',
+      'Set-ItemProperty -Path "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo" -Name "Enabled" -Type DWord -Value 0 -Force'
+    ]
+  },
+  {
+    id: 'pauseUpdate3000',
+    title: '윈도우 업데이트 3000년까지 일시 정지',
+    description: '수동으로 업데이트 재개를 누르거나 재설치하기 전까지 자동 업데이트를 차단합니다.',
+    explorerRestart: false,
+    commands: [
+      '$wuPath = "HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings"',
+      'New-Item -Path $wuPath -Force | Out-Null',
+      'Set-ItemProperty -Path $wuPath -Name "FlightSettingsMaxPauseDays" -Type DWord -Value 365250 -Force',
+      'Set-ItemProperty -Path $wuPath -Name "PauseFeatureUpdatesStartTime" -Type String -Value "2024-01-01T00:00:00Z" -Force',
+      'Set-ItemProperty -Path $wuPath -Name "PauseFeatureUpdatesEndTime" -Type String -Value "3000-01-01T00:00:00Z" -Force',
+      'Set-ItemProperty -Path $wuPath -Name "PauseQualityUpdatesStartTime" -Type String -Value "2024-01-01T00:00:00Z" -Force',
+      'Set-ItemProperty -Path $wuPath -Name "PauseQualityUpdatesEndTime" -Type String -Value "3000-01-01T00:00:00Z" -Force',
+      'Set-ItemProperty -Path $wuPath -Name "PauseUpdatesStartTime" -Type String -Value "2024-01-01T00:00:00Z" -Force',
+      'Set-ItemProperty -Path $wuPath -Name "PauseUpdatesExpiryTime" -Type String -Value "3000-01-01T00:00:00Z" -Force'
+    ]
+  },
+  {
+    id: 'hvciEnable',
+    title: 'HVCI (메모리 무결성) 강제 활성화',
+    description: '디펜더가 제거된 트윅 윈도우 환경에서 레지스트리로 VBS 및 HVCI를 강제 활성화합니다.',
+    explorerRestart: false,
+    commands: [
+      'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard" /v "EnableVirtualizationBasedSecurity" /t REG_DWORD /d 1 /f',
+      'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard" /v "RequirePlatformSecurityFeatures" /t REG_DWORD /d 1 /f',
+      'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity" /v "Enabled" /t REG_DWORD /d 1 /f',
+      'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity" /v "Locked" /t REG_DWORD /d 0 /f'
+    ]
+  }
+];
+
+const PRESETS = [
+  {
+    id: 'basic',
+    label: '기본',
+    tagline: '꼭 필요한 것만 담았습니다.',
+    apps: ['google-chrome', 'kakaotalk', 'potplayer'],
+    tweaks: [
+      'fileExt',
+      'hiddenFiles',
+      'thisPC',
+      'disableQuickAccessRecent',
+      'taskbarLeft',
+      'hideWidgets',
+      'hideSearch',
+      'taskbarDateDay',
+      'mouseAccelOff',
+      'keyboardFast',
+      'disableGameDvr',
+      'disableAdId'
+    ]
+  },
+  {
+    id: 'gaming',
+    label: '게이밍',
+    tagline: '최고의 프레임과 쾌적한 플레이를 위한 세팅입니다.',
+    apps: [
+      'google-chrome',
+      'eartrumpet',
+      'discord',
+      'potplayer',
+      'steam',
+      'epic',
+      'vcredist',
+      'nvidia-app',
+      'logitech-omm',
+      'hwinfo'
+    ],
+    tweaks: [
+      'fileExt',
+      'disableGameDvr',
+      'mouseAccelOff',
+      'keyboardFast',
+      'highPerfPower',
+      'disableDisplaySleep',
+      'taskbarDateDay',
+      'taskbarLeft'
+    ]
+  },
+  {
+    id: 'dev',
+    label: '개발자',
+    tagline: '에디터, 터미널, AI 코딩 환경까지 한 번에 준비합니다.',
+    apps: [
+      'google-chrome',
+      'powertoys',
+      'everything',
+      'nanazip',
+      'discord',
+      'vscode',
+      'git',
+      'windows-terminal',
+      'docker',
+      'termius',
+      'claude-code',
+      'antigravity',
+      'claude',
+      'obsidian'
+    ],
+    tweaks: [
+      'fileExt',
+      'hiddenFiles',
+      'thisPC',
+      'disableQuickAccessRecent',
+      'taskbarLeft',
+      'taskbarDateDay',
+      'keyboardFast',
+      'disableAdId'
+    ]
+  },
+  {
+    id: 'office',
+    label: '사무 · 업무',
+    tagline: '문서 작업과 협업, 보안 환경에 최적화했습니다.',
+    apps: [
+      'google-chrome',
+      'bandizip',
+      'everything',
+      'powertoys',
+      'kakaotalk',
+      'slack',
+      'notion',
+      'notepadpp',
+      'sumatrapdf',
+      'ezpdf',
+      'tablecloth'
+    ],
+    tweaks: [
+      'fileExt',
+      'thisPC',
+      'disableQuickAccessRecent',
+      'taskbarLeft',
+      'hideWidgets',
+      'taskbarDateDay',
+      'disableAdId'
+    ]
+  }
+];
+
+// ============================================================================
+// 3. 모듈 로드 시 1회 사전 연산 (O(1) 조회 · 사전 정렬 · 검색 키 캐싱)
+// ============================================================================
+const KO_COLLATOR = new Intl.Collator('ko-KR', { sensitivity: 'base', numeric: true });
+const EN_COLLATOR = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+const CATEGORY_TITLE_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.title]));
+
+const APPS = RAW_APPS.map((app) => ({
+  ...app,
+  categoryTitle: CATEGORY_TITLE_MAP[app.category] || '',
+  _searchKey: [
+    app.name,
+    app.description,
+    app.wingetId || '',
+    CATEGORY_TITLE_MAP[app.category] || ''
+  ]
+    .join(' ')
+    .toLowerCase()
+}));
+
+const TWEAKS = RAW_TWEAKS.map((tweak) => ({
+  ...tweak,
+  _searchKey: `${tweak.title} ${tweak.description}`.toLowerCase()
+}));
+
+const APP_BY_ID = new Map(APPS.map((app) => [app.id, app]));
+const TWEAK_BY_ID = new Map(TWEAKS.map((tweak) => [tweak.id, tweak]));
+
+// 카테고리별 3단계 정렬: 1) 추천 우선 -> 2) 영어/비한글 이름순(A-Z) -> 3) 한글 이름순(가나다)
+const isKoreanStart = (name) => /^[가-힣]/.test(name.trim());
+
+const PRE_SORTED_CATEGORIES = CATEGORIES.map((cat) => ({
+  ...cat,
+  apps: APPS.filter((app) => app.category === cat.id).sort((a, b) => {
+    const aRec = a.recommended ? 1 : 0;
+    const bRec = b.recommended ? 1 : 0;
+    if (aRec !== bRec) return bRec - aRec;
+
+    const aKo = isKoreanStart(a.name) ? 1 : 0;
+    const bKo = isKoreanStart(b.name) ? 1 : 0;
+    if (aKo !== bKo) return aKo - bKo;
+
+    return aKo === 0
+      ? EN_COLLATOR.compare(a.name, b.name)
+      : KO_COLLATOR.compare(a.name, b.name);
+  })
+}));
+
+// ============================================================================
+// 4. 순수 인라인 SVG 아이콘 & 벡터 폴백 글리프
+// ============================================================================
+const IconTerminal = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="4 17 10 11 4 5" />
+    <line x1="12" y1="19" x2="20" y2="19" />
+  </svg>
+);
+
+const IconSearch = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+);
+
+const IconSun = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+);
+
+const IconMoon = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+  </svg>
+);
+
+const IconCopy = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </svg>
+);
+
+const IconCheck = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const IconPlus = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </svg>
+);
+
+const IconX = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </svg>
+);
+
+const IconLink = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </svg>
+);
+
+const IconDownload = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
+  </svg>
+);
+
+const IconExternal = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
+  </svg>
+);
+
+const IconCode = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="16 18 22 12 16 6" />
+    <polyline points="8 6 2 12 8 18" />
+  </svg>
+);
+
+const IconShield = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  </svg>
+);
+
+const IconStar = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.5l2.9 5.88 6.5.94-4.7 4.58 1.11 6.47L12 17.3l-5.81 3.07 1.11-6.47-4.7-4.58 6.5-.94L12 2.5z" />
+  </svg>
+);
+
+const IconKey = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="7.5" cy="15.5" r="5.5" />
+    <path d="m21 2-9.6 9.6" />
+    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+  </svg>
+);
+
+// 커스텀 벡터 SVG 폴백 글리프 (이미지 로드 실패 시에도 깨지지 않는 깔끔한 벡터 아이콘)
+function FallbackGlyph({ glyph, color, className }) {
+  const strokeProps = {
+    className,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: color || '#0071e3',
+    strokeWidth: '2',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round'
+  };
+
+  switch (glyph) {
+    case 'speaker':
+      return (
+        <svg {...strokeProps}>
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+      );
+    case 'grid':
+      return (
+        <svg {...strokeProps}>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case 'archive':
+      return (
+        <svg {...strokeProps}>
+          <rect width="20" height="5" x="2" y="3" rx="1" />
+          <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+          <path d="M10 12h4" />
+        </svg>
+      );
+    case 'search':
+      return (
+        <svg {...strokeProps}>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4.2-4.2" />
+        </svg>
+      );
+    case 'sparkle':
+      return (
+        <svg {...strokeProps}>
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
+        </svg>
+      );
+    case 'download':
+      return (
+        <svg {...strokeProps}>
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+      );
+    case 'cloud':
+      return (
+        <svg {...strokeProps}>
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+        </svg>
+      );
+    case 'package':
+      return (
+        <svg {...strokeProps}>
+          <path d="M16.5 9.4 7.55 4.24" />
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <polyline points="3.29 7 12 12 20.71 7" />
+          <line x1="12" y1="22" x2="12" y2="12" />
+        </svg>
+      );
+    case 'chip':
+      return (
+        <svg {...strokeProps}>
+          <rect x="6" y="6" width="12" height="12" rx="2" />
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
+        </svg>
+      );
+    case 'play':
+      return (
+        <svg {...strokeProps}>
+          <circle cx="12" cy="12" r="9" />
+          <polygon points="10 8 16 12 10 16 10 8" fill={color || '#0071e3'} />
+        </svg>
+      );
+    case 'palette':
+      return (
+        <svg {...strokeProps}>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="9" cy="10" r="1" fill={color || '#0071e3'} />
+          <circle cx="15" cy="10" r="1" fill={color || '#0071e3'} />
+          <circle cx="12" cy="15" r="1" fill={color || '#0071e3'} />
+        </svg>
+      );
+    case 'doc':
+      return (
+        <svg {...strokeProps}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="13" y2="17" />
+        </svg>
+      );
+    case 'book':
+      return (
+        <svg {...strokeProps}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      );
+    case 'bolt':
+      return (
+        <svg {...strokeProps}>
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      );
+    case 'rocket':
+      return (
+        <svg {...strokeProps}>
+          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+        </svg>
+      );
+    case 'signal':
+      return (
+        <svg {...strokeProps}>
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </svg>
+      );
+    case 'disk':
+      return (
+        <svg {...strokeProps}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="12" cy="11" r="3" />
+          <line x1="7" y1="17" x2="17" y2="17" />
+        </svg>
+      );
+    case 'gauge':
+      return (
+        <svg {...strokeProps}>
+          <path d="m12 14 4-4" />
+          <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+        </svg>
+      );
+    case 'terminal':
+      return (
+        <svg {...strokeProps}>
+          <polyline points="4 17 10 11 4 5" />
+          <line x1="12" y1="19" x2="20" y2="19" />
+        </svg>
+      );
+    case 'chat':
+      return (
+        <svg {...strokeProps}>
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      );
+    case 'gamepad':
+      return (
+        <svg {...strokeProps}>
+          <rect x="2" y="6" width="20" height="12" rx="4" />
+          <line x1="6" y1="12" x2="10" y2="12" />
+          <line x1="8" y1="10" x2="8" y2="14" />
+          <circle cx="16" cy="11" r="1" fill={color || '#0071e3'} />
+          <circle cx="18" cy="13" r="1" fill={color || '#0071e3'} />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg {...strokeProps}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...strokeProps}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M2 12h20" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+      );
+  }
+}
+
+// ============================================================================
+// 5. Memoized AppIcon, AppCard, TweakCard 컴포넌트
+// ============================================================================
+const AppIcon = memo(function AppIcon({ app, size = 'md' }) {
+  const [iconIndex, setIconIndex] = useState(0);
+
+  const icons = app.icons || [];
+  const currentUrl = iconIndex < icons.length ? icons[iconIndex] : null;
+
+  const sizeMap = {
+    xs: { box: 'h-6 w-6 rounded-full', pad: 'p-1', img: 'h-4 w-4' },
+    sm: { box: 'h-7 w-7 rounded-lg sm:h-8 sm:w-8', pad: 'p-1 sm:p-1.5', img: 'h-full w-full' },
+    md: { box: 'h-11 w-11 rounded-xl', pad: 'p-2', img: 'h-7 w-7' }
+  };
+
+  const dims = sizeMap[size] || sizeMap.md;
+  const customBg = app.iconBg ? { backgroundColor: app.iconBg } : undefined;
+
+  return (
+    <div
+      style={customBg}
+      className={`flex shrink-0 items-center justify-center overflow-hidden shadow-xs ${
+        app.iconBg ? '' : 'border border-black/5 bg-white'
+      } ${dims.box} ${dims.pad}`}
+    >
+      {currentUrl ? (
+        <img
+          src={currentUrl}
+          alt={app.name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setIconIndex((prev) => prev + 1)}
+          className={`${dims.img} object-contain`}
+        />
+      ) : (
+        <FallbackGlyph glyph={app.glyph} color={app.color} className={dims.img} />
+      )}
+    </div>
+  );
+});
+
+const AppCard = memo(function AppCard({ app, isSelected, darkMode, onToggle }) {
+  const isDirect = app.type === 'direct';
+
+  const handleKeyDown = (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      onToggle(app.id);
+    }
+  };
+
+  return (
+    <div
+      role="checkbox"
+      aria-checked={isSelected}
+      tabIndex={0}
+      onClick={() => onToggle(app.id)}
+      onKeyDown={handleKeyDown}
+      className={
+        isSelected
+          ? darkMode
+            ? 'group flex cursor-pointer items-center gap-3.5 rounded-2xl bg-[#0071e3]/15 p-4 ring-2 ring-[#0071e3] transition select-none'
+            : 'group flex cursor-pointer items-center gap-3.5 rounded-2xl bg-blue-50/50 p-4 ring-2 ring-[#0071e3] transition select-none'
+          : darkMode
+          ? 'group flex cursor-pointer items-center gap-3.5 rounded-2xl bg-zinc-900 p-4 transition select-none hover:bg-zinc-800/90'
+          : 'group flex cursor-pointer items-center gap-3.5 rounded-2xl bg-[#f5f5f7] p-4 transition select-none hover:bg-[#eceef1]'
+      }
+    >
+      <AppIcon app={app} size="md" />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <h3 className="truncate text-[15px] font-semibold tracking-tight">{app.name}</h3>
+          {app.recommended && (
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+              <span>•</span>
+              <IconStar className="h-3 w-3" />
+              <span>추천</span>
+            </span>
+          )}
+        </div>
+        <p
+          className={
+            darkMode
+              ? 'mt-0.5 text-xs leading-snug text-zinc-400'
+              : 'mt-0.5 text-xs leading-snug text-zinc-500'
+          }
+        >
+          {app.description}
+        </p>
+        <div
+          className={
+            darkMode
+              ? 'mt-1.5 flex items-center gap-1.5 text-[11px] text-zinc-500'
+              : 'mt-1.5 flex items-center gap-1.5 text-[11px] text-zinc-400'
+          }
+        >
+          <span>{app.categoryTitle}</span>
+          <span>·</span>
+          <span>{isDirect ? '직접 다운로드' : 'winget'}</span>
+          {app.requiresSandbox && (
+            <>
+              <span>·</span>
+              <span className={darkMode ? 'text-teal-400' : 'text-teal-600'}>Sandbox 활성화</span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1.5">
+        {isDirect && (
+          <a
+            href={app.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            title={`${app.name} 공식 다운로드`}
+            className={
+              darkMode
+                ? 'flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100'
+                : 'flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition hover:bg-white hover:text-zinc-900'
+            }
+          >
+            <IconExternal className="h-3.5 w-3.5" />
+          </a>
+        )}
+        <div
+          className={
+            isSelected
+              ? 'flex h-7 w-7 items-center justify-center rounded-full bg-[#0071e3] text-white transition'
+              : darkMode
+              ? 'flex h-7 w-7 items-center justify-center rounded-full border border-zinc-700 text-zinc-400 transition group-hover:border-zinc-500 group-hover:text-zinc-200'
+              : 'flex h-7 w-7 items-center justify-center rounded-full border border-zinc-300 bg-white/70 text-zinc-500 transition group-hover:border-zinc-400 group-hover:text-zinc-800'
+          }
+        >
+          {isSelected ? <IconCheck className="h-3.5 w-3.5" /> : <IconPlus className="h-3.5 w-3.5" />}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+const TweakCard = memo(function TweakCard({ tweak, isSelected, darkMode, onToggle }) {
+  const handleKeyDown = (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      onToggle(tweak.id);
+    }
+  };
+
+  return (
+    <div
+      role="checkbox"
+      aria-checked={isSelected}
+      tabIndex={0}
+      onClick={() => onToggle(tweak.id)}
+      onKeyDown={handleKeyDown}
+      className={
+        isSelected
+          ? darkMode
+            ? 'group flex cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#0071e3]/15 p-4 ring-2 ring-[#0071e3] transition select-none'
+            : 'group flex cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-blue-50/50 p-4 ring-2 ring-[#0071e3] transition select-none'
+          : darkMode
+          ? 'group flex cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-zinc-900 p-4 transition select-none hover:bg-zinc-800/90'
+          : 'group flex cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#f5f5f7] p-4 transition select-none hover:bg-[#eceef1]'
+      }
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-[15px] font-semibold tracking-tight">{tweak.title}</h3>
+          {tweak.explorerRestart && (
+            <span
+              className={
+                darkMode
+                  ? 'rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400'
+                  : 'rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-500'
+              }
+            >
+              탐색기 재시작
+            </span>
+          )}
+        </div>
+        <p
+          className={
+            darkMode
+              ? 'mt-1 text-xs leading-relaxed text-zinc-400'
+              : 'mt-1 text-xs leading-relaxed text-zinc-500'
+          }
+        >
+          {tweak.description}
+        </p>
+      </div>
+
+      <div
+        className={
+          isSelected
+            ? 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-white transition'
+            : darkMode
+            ? 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-700 text-zinc-400 transition group-hover:border-zinc-500 group-hover:text-zinc-200'
+            : 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white/70 text-zinc-500 transition group-hover:border-zinc-400 group-hover:text-zinc-800'
+        }
+      >
+        {isSelected ? <IconCheck className="h-3.5 w-3.5" /> : <IconPlus className="h-3.5 w-3.5" />}
+      </div>
+    </div>
+  );
+});
+
+// ============================================================================
+// 6. 유틸리티 헬퍼
+// ============================================================================
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // 폴백 실행
+  }
+  try {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.focus();
+    el.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(el);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function getInitialDarkMode() {
+  try {
+    const saved = window.localStorage.getItem('hts-win-theme');
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+  } catch {
+    // 무시
+  }
+  return false;
+}
+
+// URL 쿼리 파라미터가 없으면 프로그램·트윅 모두 비어 있는 상태로 시작
+function getInitialSelection() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const appsParam = params.get('apps');
+    const tweaksParam = params.get('tweaks');
+    if (appsParam !== null || tweaksParam !== null) {
+      const validApps = appsParam
+        ? appsParam.split(',').filter((id) => APP_BY_ID.has(id))
+        : [];
+      const validTweaks = tweaksParam
+        ? tweaksParam.split(',').filter((id) => TWEAK_BY_ID.has(id))
+        : [];
+      return {
+        apps: new Set(validApps),
+        tweaks: new Set(validTweaks),
+        preset: null
+      };
+    }
+  } catch {
+    // 무시
+  }
+  return {
+    apps: new Set(),
+    tweaks: new Set(),
+    preset: null
+  };
+}
+
+// ============================================================================
+// 7. 메인 애플리케이션
+// ============================================================================
+export default function App() {
+  const initial = useMemo(() => getInitialSelection(), []);
+
+  const [darkMode, setDarkMode] = useState(getInitialDarkMode);
+  const [selectedApps, setSelectedApps] = useState(initial.apps);
+  const [selectedTweaks, setSelectedTweaks] = useState(initial.tweaks);
+  const [activePreset, setActivePreset] = useState(initial.preset);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [showActivationModal, setShowActivationModal] = useState(false);
+  const [includeActivation, setIncludeActivation] = useState(false);
+  const [showScriptModal, setShowScriptModal] = useState(false);
+  const [showFullTerminal, setShowFullTerminal] = useState(false);
+
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  const triggerToast = useCallback((message) => {
+    setToast(message);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2200);
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('hts-win-theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // 무시
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (selectedApps.size > 0) {
+        url.searchParams.set('apps', Array.from(selectedApps).join(','));
+      } else {
+        url.searchParams.delete('apps');
+      }
+      if (selectedTweaks.size > 0) {
+        url.searchParams.set('tweaks', Array.from(selectedTweaks).join(','));
+      } else {
+        url.searchParams.delete('tweaks');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // 무시
+    }
+  }, [selectedApps, selectedTweaks]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const target = e.target;
+      const isInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable);
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (e.key === '/' && !isInput) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (showActivationModal) setShowActivationModal(false);
+        else if (showScriptModal) setShowScriptModal(false);
+        else if (document.activeElement === searchInputRef.current) {
+          setSearchQuery('');
+          searchInputRef.current?.blur();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showActivationModal, showScriptModal]);
+
+  const toggleApp = useCallback((id) => {
+    setActivePreset(null);
+    setSelectedApps((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const toggleTweak = useCallback((id) => {
+    setActivePreset(null);
+    setSelectedTweaks((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const applyPreset = useCallback((preset) => {
+    setActivePreset(preset.id);
+    setSelectedApps(new Set(preset.apps));
+    setSelectedTweaks(new Set(preset.tweaks));
+  }, []);
+
+  const clearAll = useCallback(() => {
+    setActivePreset(null);
+    setSelectedApps(new Set());
+    setSelectedTweaks(new Set());
+    setIncludeActivation(false);
+    triggerToast('선택이 초기화되었습니다.');
+  }, [triggerToast]);
+
+  const scrollToSection = useCallback((id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const selectedAppList = useMemo(() => {
+    const list = [];
+    selectedApps.forEach((id) => {
+      const app = APP_BY_ID.get(id);
+      if (app) list.push(app);
+    });
+    return list;
+  }, [selectedApps]);
+
+  const generatedScript = useMemo(() => {
+    const isEmpty =
+      !includeActivation && selectedApps.size === 0 && selectedTweaks.size === 0;
+
+    if (isEmpty) {
+      return [
+        '# How to Setting my Windows · PowerShell Setup Script',
+        '# 아래에서 설치할 앱이나 윈도우 초기 설정을 선택해 주세요.'
+      ].join('\n');
+    }
+
+    const lines = [
+      '# How to Setting my Windows · PowerShell Setup Script (관리자 권한 실행)',
+      '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
+      "$ErrorActionPreference = 'Continue'"
+    ];
+
+    if (includeActivation) {
+      lines.push('');
+      lines.push('# [0] Windows / Office 정품 인증 실행 (MAS)');
+      lines.push(CONFIG.activationCmd);
+    }
+
+    const wingetIds = [];
+    const directApps = [];
+
+    selectedApps.forEach((id) => {
+      const app = APP_BY_ID.get(id);
+      if (!app) return;
+      if (app.type === 'direct') {
+        directApps.push(app);
+      } else {
+        wingetIds.push(app.wingetId);
+      }
+    });
+
+    if (wingetIds.length > 0) {
+      lines.push('');
+      lines.push(`# [1] winget 앱 일괄 설치 (${wingetIds.length}개)`);
+      lines.push('$wingetApps = @(');
+      wingetIds.forEach((pkg) => lines.push(`    "${pkg}"`));
+      lines.push(')');
+      lines.push('foreach ($id in $wingetApps) {');
+      lines.push(
+        '    winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements'
+      );
+      lines.push('}');
+    }
+
+    if (directApps.length > 0) {
+      lines.push('');
+      lines.push(`# [2] 직접 다운로드 페이지 열기 (${directApps.length}개)`);
+      directApps.forEach((app) => {
+        lines.push(`# - ${app.name}`);
+        if (app.preCommand) {
+          lines.push(app.preCommand);
+        }
+        lines.push(`Start-Process "${app.url}"`);
+      });
+    }
+
+    if (selectedTweaks.size > 0) {
+      lines.push('');
+      lines.push(`# [3] 윈도우 초기 설정 적용 (${selectedTweaks.size}개)`);
+      let needsRestart = false;
+
+      selectedTweaks.forEach((id) => {
+        const tweak = TWEAK_BY_ID.get(id);
+        if (!tweak) return;
+        if (tweak.explorerRestart) needsRestart = true;
+        lines.push(`# - ${tweak.title}`);
+        tweak.commands.forEach((cmd) => lines.push(cmd));
+      });
+
+      if (needsRestart) {
+        lines.push('');
+        lines.push('# 탐색기 및 작업 표시줄 변경 사항 즉시 반영');
+        lines.push('Stop-Process -Name explorer -Force');
+      }
+    }
+
+    return lines.join('\n');
+  }, [includeActivation, selectedApps, selectedTweaks]);
+
+  const totalSelectedCount = selectedApps.size + selectedTweaks.size;
+
+  const compactPreviewArgs = useMemo(() => {
+    if (totalSelectedCount === 0 && !includeActivation) {
+      return null;
+    }
+    const names = selectedAppList
+      .slice(0, 3)
+      .map((a) => (a.wingetId ? a.wingetId.split('.').pop() : a.name));
+    if (selectedAppList.length > 3) {
+      names.push(`+${selectedAppList.length - 3}`);
+    }
+    if (names.length === 0 && selectedTweaks.size > 0) {
+      return `tweaks (${selectedTweaks.size})`;
+    }
+    if (names.length === 0 && includeActivation) {
+      return 'activation';
+    }
+    return names.join(' ');
+  }, [selectedAppList, selectedTweaks.size, totalSelectedCount, includeActivation]);
+
+  const handleCopyCommand = useCallback(async () => {
+    if (totalSelectedCount === 0 && !includeActivation) {
+      triggerToast('먼저 앱이나 윈도우 초기 설정을 선택해 주세요.');
+      return;
+    }
+    const ok = await copyToClipboard(generatedScript);
+    if (ok) triggerToast('PowerShell 명령어가 클립보드에 복사되었습니다.');
+  }, [generatedScript, totalSelectedCount, includeActivation, triggerToast]);
+
+  const handleDownloadPs1 = useCallback(() => {
+    if (totalSelectedCount === 0 && !includeActivation) {
+      triggerToast('먼저 앱이나 윈도우 초기 설정을 선택해 주세요.');
+      return;
+    }
+    const blob = new Blob(['\uFEFF' + generatedScript], {
+      type: 'text/plain;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'how-to-setting-my-windows.ps1';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    triggerToast('how-to-setting-my-windows.ps1 파일이 저장되었습니다.');
+  }, [generatedScript, totalSelectedCount, includeActivation, triggerToast]);
+
+  const handleShareLink = useCallback(async () => {
+    const ok = await copyToClipboard(window.location.href);
+    if (ok) triggerToast('현재 선택 내역이 담긴 링크가 복사되었습니다.');
+  }, [triggerToast]);
+
+  const handleOpenActivation = useCallback(async () => {
+    await copyToClipboard(CONFIG.activationCmd);
+    setShowActivationModal(true);
+    triggerToast('인증 명령어가 클립보드에 복사되었습니다.');
+  }, [triggerToast]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredCategories = useMemo(() => {
+    if (!normalizedQuery) return PRE_SORTED_CATEGORIES;
+    return PRE_SORTED_CATEGORIES.map((cat) => ({
+      ...cat,
+      apps: cat.apps.filter((app) => app._searchKey.includes(normalizedQuery))
+    })).filter((cat) => cat.apps.length > 0);
+  }, [normalizedQuery]);
+
+  const filteredTweaks = useMemo(() => {
+    if (!normalizedQuery) return TWEAKS;
+    return TWEAKS.filter((tweak) => tweak._searchKey.includes(normalizedQuery));
+  }, [normalizedQuery]);
+
+  const activePresetObj = PRESETS.find((p) => p.id === activePreset) || null;
+
+  return (
+    <div
+      className={
+        darkMode
+          ? 'min-h-screen bg-[#0a0a0c] pb-28 text-zinc-100 antialiased transition-colors'
+          : 'min-h-screen bg-white pb-28 text-[#1d1d1f] antialiased transition-colors'
+      }
+    >
+      {/* 1. MINIMAL TOP NAVIGATION BAR (앱 목록 / 초기 선택 ONLY) */}
+      <header
+        className={
+          darkMode
+            ? 'sticky top-0 z-30 border-b border-zinc-800/80 bg-[#0a0a0c]/85 backdrop-blur-xl'
+            : 'sticky top-0 z-30 border-b border-zinc-200/70 bg-white/85 backdrop-blur-xl'
+        }
+      >
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
+          {/* Left: Solid Black Terminal Logo + Site Name */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex shrink-0 items-center gap-2.5 justify-self-start"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-black text-white shadow-sm">
+              <IconTerminal className="h-4 w-4" />
+            </div>
+            <span className="text-sm font-bold tracking-tight whitespace-nowrap sm:text-[15px]">
+              {CONFIG.siteName}
+            </span>
+          </a>
+
+          {/* Center: ONLY TWO Links — 앱 목록 / 초기 선택 */}
+          <nav className="hidden items-center justify-center gap-6 justify-self-center text-[13px] font-medium md:flex">
+            <button
+              type="button"
+              onClick={() => scrollToSection('apps')}
+              className={
+                darkMode
+                  ? 'whitespace-nowrap text-zinc-300 transition hover:text-white'
+                  : 'whitespace-nowrap text-zinc-600 transition hover:text-black'
+              }
+            >
+              앱 목록
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('tweaks')}
+              className={
+                darkMode
+                  ? 'whitespace-nowrap text-zinc-300 transition hover:text-white'
+                  : 'whitespace-nowrap text-zinc-600 transition hover:text-black'
+              }
+            >
+              초기 선택
+            </button>
+          </nav>
+
+          {/* Right: Search + Submit App + Theme Toggle + Fixed-Width Copy CTA Slot */}
+          <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
+            <div className="relative hidden sm:block">
+              <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="앱 · 설정 검색"
+                className={
+                  darkMode
+                    ? 'w-44 rounded-full bg-zinc-900 py-1.5 pr-11 pl-8 text-xs text-zinc-100 placeholder-zinc-500 outline-none ring-1 ring-zinc-800 transition focus:ring-[#0071e3]'
+                    : 'w-44 rounded-full bg-[#f5f5f7] py-1.5 pr-11 pl-8 text-xs text-zinc-900 placeholder-zinc-400 outline-none transition focus:ring-2 focus:ring-[#0071e3]/40'
+                }
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="검색어 지우기"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                >
+                  <IconX className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <span
+                  className={
+                    darkMode
+                      ? 'pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400'
+                      : 'pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 shadow-xs'
+                  }
+                >
+                  ⌘K
+                </span>
+              )}
+            </div>
+
+            <a
+              href={CONFIG.issueRequestUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden shrink-0 text-xs font-semibold whitespace-nowrap text-[#0071e3] transition hover:underline lg:inline-block"
+            >
+              앱 추가 요청
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-label="라이트/다크 모드 전환"
+              className={
+                darkMode
+                  ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-zinc-300 transition hover:bg-zinc-800'
+                  : 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-600 transition hover:bg-zinc-200/80'
+              }
+            >
+              {darkMode ? <IconSun className="h-4 w-4" /> : <IconMoon className="h-4 w-4" />}
+            </button>
+
+            {/* Fixed-width reserved slot so header controls never shift on selection */}
+            <div className="flex w-[124px] shrink-0 justify-end sm:w-[160px]">
+              <button
+                type="button"
+                onClick={handleCopyCommand}
+                disabled={totalSelectedCount === 0}
+                aria-hidden={totalSelectedCount === 0}
+                tabIndex={totalSelectedCount === 0 ? -1 : 0}
+                className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-[#0071e3] px-3 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-opacity duration-200 hover:bg-[#0077ed] ${
+                  totalSelectedCount > 0
+                    ? 'opacity-100'
+                    : 'pointer-events-none select-none opacity-0'
+                }`}
+              >
+                <IconCopy className="h-3.5 w-3.5 shrink-0" />
+                <span className="tabular-nums">
+                  <span className="hidden sm:inline">명령어 </span>복사 · {totalSelectedCount}개
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* 2. SIGNATURE HERO SECTION */}
+      <section className="mx-auto max-w-4xl px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20 sm:pb-16">
+        <h1 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+          <span>Install</span>
+
+          {selectedAppList.length === 0 ? (
+            <button
+              type="button"
+              onClick={() => scrollToSection('apps')}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-[#0071e3] bg-[#0071e3]/5 px-5 py-1.5 text-xl font-bold text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:text-3xl"
+            >
+              <IconPlus className="h-5 w-5 sm:h-6 sm:w-6" />
+              <span>앱 선택하기</span>
+            </button>
+          ) : (
+            <>
+              {selectedAppList.slice(0, 5).map((app) => (
+                <span
+                  key={app.id}
+                  className={
+                    darkMode
+                      ? 'inline-flex items-center gap-2 rounded-full bg-zinc-800 py-1.5 pr-3 pl-2 text-lg font-bold text-white sm:text-2xl'
+                      : 'inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] py-1.5 pr-3 pl-2 text-lg font-bold text-[#1d1d1f] sm:text-2xl'
+                  }
+                >
+                  <AppIcon app={app} size="sm" />
+                  <span>{app.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => toggleApp(app.id)}
+                    aria-label={`${app.name} 선택 해제`}
+                    className={
+                      darkMode
+                        ? 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-white'
+                        : 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-800'
+                    }
+                  >
+                    <IconX className="h-3.5 w-3.5" />
+                  </button>
+                </span>
+              ))}
+
+              {selectedAppList.length > 5 && (
+                <span
+                  className={
+                    darkMode
+                      ? 'inline-flex items-center rounded-full bg-zinc-800 px-3.5 py-1.5 text-base font-bold text-zinc-300 sm:text-xl'
+                      : 'inline-flex items-center rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-base font-bold text-zinc-600 sm:text-xl'
+                  }
+                >
+                  +{selectedAppList.length - 5}개 더
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={() => scrollToSection('apps')}
+                title="앱 추가하기"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#0071e3] text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:h-11 sm:w-11"
+              >
+                <IconPlus className="h-5 w-5" />
+              </button>
+            </>
+          )}
+
+          <span>on your new Windows.</span>
+        </h1>
+
+        <p
+          className={
+            darkMode
+              ? 'mx-auto mt-5 max-w-xl text-sm text-zinc-400 sm:text-base'
+              : 'mx-auto mt-5 max-w-xl text-sm text-zinc-500 sm:text-base'
+          }
+        >
+          엄선된 83개 앱과 17개 윈도우 초기 설정을 골라보세요.
+          <br />
+          PowerShell 명령어를 자동으로 작성해 드립니다.
+        </p>
+
+        {/* Inline Command Pill + Blue Copy CTA + Compact .ps1 */}
+        <div className="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+          <div
+            onClick={handleCopyCommand}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') handleCopyCommand();
+            }}
+            className={
+              darkMode
+                ? 'flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-zinc-900 px-5 py-3 font-mono text-xs ring-1 ring-zinc-800 transition hover:ring-zinc-700 sm:text-sm'
+                : 'flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#f5f5f7] px-5 py-3 font-mono text-xs transition hover:bg-[#eceef1] sm:text-sm'
+            }
+          >
+            <span className="text-zinc-400">$</span>
+            {compactPreviewArgs ? (
+              <>
+                <span className={darkMode ? 'text-zinc-200' : 'text-zinc-700'}>winget install</span>
+                <span className="truncate font-semibold text-[#0071e3]">{compactPreviewArgs}</span>
+              </>
+            ) : (
+              <span className="truncate text-zinc-400">
+                아래에서 앱이나 프리셋을 선택하면 명령어가 생성됩니다
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyCommand}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ed]"
+            >
+              <IconCopy className="h-4 w-4" />
+              <span>명령어 복사</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadPs1}
+              title="PowerShell 스크립트(.ps1) 저장"
+              className={
+                darkMode
+                  ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-200 ring-1 ring-zinc-800 transition hover:bg-zinc-800'
+                  : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-[#e5e5ea]'
+              }
+            >
+              <IconDownload className="h-4 w-4" />
+              <span>.ps1</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Helper Text */}
+        <p className="mt-3.5 text-xs text-zinc-500">
+          PowerShell (관리자) 에 붙여넣어 실행하세요.
+        </p>
+
+        {/* Directly Underneath Helper Text: Windows/Office Activation + Adobe GenP */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={handleOpenActivation}
+            className={
+              darkMode
+                ? 'inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white'
+                : 'inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-[#f5f5f7]'
+            }
+          >
+            <IconKey className="h-3.5 w-3.5 text-[#0071e3]" />
+            <span>윈도우 / 오피스 인증 실행</span>
+          </button>
+
+          <a
+            href={CONFIG.genpUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={
+              darkMode
+                ? 'inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white'
+                : 'inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-[#f5f5f7]'
+            }
+          >
+            <span>Adobe GenP 인증</span>
+            <IconExternal className="h-3.5 w-3.5 text-zinc-400" />
+          </a>
+        </div>
+
+        {/* Segmented Preset Switcher + Subtle Reset (Fixed Center Alignment) */}
+        <div className="mt-7 inline-grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div aria-hidden="true" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#f5f5f7] p-1 dark:bg-zinc-900">
+            {PRESETS.map((preset) => {
+              const isActive = activePreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className={
+                    isActive
+                      ? darkMode
+                        ? 'rounded-full bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-[13px]'
+                        : 'rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#1d1d1f] shadow-sm transition sm:text-[13px]'
+                      : darkMode
+                      ? 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-zinc-200 sm:text-[13px]'
+                      : 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900 sm:text-[13px]'
+                  }
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-start">
+            <button
+              type="button"
+              onClick={clearAll}
+              disabled={totalSelectedCount === 0 && !includeActivation}
+              aria-hidden={totalSelectedCount === 0 && !includeActivation}
+              tabIndex={totalSelectedCount === 0 && !includeActivation ? -1 : 0}
+              className={`rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-400 transition hover:text-zinc-700 dark:hover:text-zinc-200 ${
+                totalSelectedCount > 0 || includeActivation
+                  ? 'opacity-100'
+                  : 'pointer-events-none select-none opacity-0'
+              }`}
+            >
+              초기화
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. "START FROM A SETUP" DARK TERMINAL PREVIEW BLOCK */}
+      <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+        <p className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase">
+          START FROM A SETUP
+        </p>
+        <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          {totalSelectedCount === 0
+            ? '프리셋을 고르거나 아래에서 직접 선택해 보세요.'
+            : `${selectedApps.size}개 앱 · ${selectedTweaks.size}개 초기 설정. ${
+                activePresetObj ? activePresetObj.tagline : '직접 구성한 나만의 세팅입니다.'
+              }`}
+        </h2>
+
+        <div className="mt-4 overflow-hidden rounded-2xl bg-[#111113] p-5 text-zinc-100 shadow-lg ring-1 ring-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3.5">
+            <span className="text-xs font-medium text-zinc-400">
+              Your command · {selectedApps.size}개 앱 · {selectedTweaks.size}개 트윅
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleShareLink}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+              >
+                <IconLink className="h-3.5 w-3.5" />
+                <span>링크 공유</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPs1}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+              >
+                <IconDownload className="h-3.5 w-3.5" />
+                <span>.ps1 저장</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFullTerminal((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+              >
+                <IconCode className="h-3.5 w-3.5" />
+                <span>{showFullTerminal ? '간략히' : '전체 보기'}</span>
+              </button>
+              {(totalSelectedCount > 0 || includeActivation) && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  title="선택 초기화"
+                  aria-label="선택 초기화"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-zinc-300 transition hover:bg-red-500/20 hover:text-red-400"
+                >
+                  <IconX className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleCopyCommand}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-zinc-200"
+              >
+                <IconCopy className="h-3.5 w-3.5" />
+                <span>명령어 복사</span>
+              </button>
+            </div>
+          </div>
+
+          <pre
+            className={
+              showFullTerminal
+                ? 'mt-4 max-h-96 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
+                : 'mt-4 max-h-36 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
+            }
+          >
+            <code>{generatedScript}</code>
+          </pre>
+        </div>
+
+        <p className="mt-2.5 text-xs text-zinc-400">
+          PowerShell에 직접 붙여넣기 전까지는 PC에 아무것도 실행되지 않습니다.
+        </p>
+      </section>
+
+      {/* Mobile Search Bar */}
+      <div className="mx-auto mb-8 max-w-4xl px-4 sm:hidden">
+        <div className="relative">
+          <IconSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="앱 이름 또는 윈도우 설정 검색..."
+            className={
+              darkMode
+                ? 'w-full rounded-full bg-zinc-900 py-2.5 pr-9 pl-10 text-sm text-zinc-100 placeholder-zinc-500 outline-none ring-1 ring-zinc-800'
+                : 'w-full rounded-full bg-[#f5f5f7] py-2.5 pr-9 pl-10 text-sm text-zinc-900 placeholder-zinc-400 outline-none'
+            }
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400"
+            >
+              <IconX className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 4. 10 APP CATEGORIES — CLEAN 2-COLUMN CARDS */}
+      <main id="apps" className="mx-auto max-w-4xl space-y-14 px-4 sm:px-6">
+        {filteredCategories.map((category) => (
+          <section key={category.id}>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+                  {category.title}
+                </h2>
+                <p
+                  className={
+                    darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+                  }
+                >
+                  {category.description}
+                </p>
+              </div>
+              <span className="text-xs font-medium text-zinc-400">
+                {category.en} · {category.apps.length}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              {category.apps.map((app) => (
+                <AppCard
+                  key={app.id}
+                  app={app}
+                  isSelected={selectedApps.has(app.id)}
+                  darkMode={darkMode}
+                  onToggle={toggleApp}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        {/* 5. WINDOWS INITIAL SETTINGS (#tweaks) — NO COUNT NEXT TO TITLE */}
+        {filteredTweaks.length > 0 && (
+          <section id="tweaks" className="pt-4">
+            <div className="mb-4">
+              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">윈도우 초기 설정</h2>
+              <p
+                className={
+                  darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+                }
+              >
+                탐색기, 작업 표시줄, 전원 옵션, 게임 성능 등 번거로운 레지스트리 설정을 한 번에 적용합니다.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+              {filteredTweaks.map((tweak) => (
+                <TweakCard
+                  key={tweak.id}
+                  tweak={tweak}
+                  isSelected={selectedTweaks.has(tweak.id)}
+                  darkMode={darkMode}
+                  onToggle={toggleTweak}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Empty Search State */}
+        {filteredCategories.length === 0 && filteredTweaks.length === 0 && (
+          <div
+            className={
+              darkMode
+                ? 'rounded-2xl bg-zinc-900 p-12 text-center'
+                : 'rounded-2xl bg-[#f5f5f7] p-12 text-center'
+            }
+          >
+            <p className="text-sm font-semibold">
+              &ldquo;{searchQuery}&rdquo;에 해당하는 앱이나 윈도우 설정이 없습니다.
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="mt-4 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0077ed]"
+            >
+              검색어 초기화
+            </button>
+          </div>
+        )}
+
+        {/* 6. BOTTOM DEDICATED DOWNLOAD BANNERS */}
+        <section className="space-y-3.5 pt-6">
+          <h2 className="text-lg font-bold tracking-tight">추가 보안 · 정리 도구</h2>
+
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            <a
+              href={CONFIG.mzkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={
+                darkMode
+                  ? 'group flex items-center justify-between gap-4 rounded-2xl bg-zinc-900 p-5 transition hover:bg-zinc-800/90'
+                  : 'group flex items-center justify-between gap-4 rounded-2xl bg-[#f5f5f7] p-5 transition hover:bg-[#eceef1]'
+              }
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
+                  <IconShield className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-[15px] font-semibold">Malware Zero Kit</h3>
+                  <p className={darkMode ? 'mt-0.5 text-xs text-zinc-400' : 'mt-0.5 text-xs text-zinc-500'}>
+                    무설치 악성코드·애드웨어 강력 제거 스크립트
+                  </p>
+                </div>
+              </div>
+              <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+            </a>
+
+            <a
+              href={CONFIG.guraUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={
+                darkMode
+                  ? 'group flex items-center justify-between gap-4 rounded-2xl bg-zinc-900 p-5 transition hover:bg-zinc-800/90'
+                  : 'group flex items-center justify-between gap-4 rounded-2xl bg-[#f5f5f7] p-5 transition hover:bg-[#eceef1]'
+              }
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
+                  <IconShield className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-[15px] font-semibold">구라 제거기</h3>
+                  <p className={darkMode ? 'mt-0.5 text-xs text-zinc-400' : 'mt-0.5 text-xs text-zinc-500'}>
+                    국내 금융·관공서 불필요 보안 프로그램 일괄 제거
+                  </p>
+                </div>
+              </div>
+              <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+            </a>
+          </div>
+        </section>
+
+        {/* Minimal Footer */}
+        <footer
+          className={
+            darkMode
+              ? 'border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-500'
+              : 'border-t border-zinc-200/80 pt-8 pb-4 text-xs text-zinc-400'
+          }
+        >
+          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+            <p className="font-medium">{CONFIG.siteName}</p>
+            <a
+              href={CONFIG.issueRequestUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-[#0071e3]"
+            >
+              앱 추가 요청 (GitHub Issues)
+            </a>
+          </div>
+        </footer>
+      </main>
+
+      {/* 7. FLOATING BOTTOM PILL BAR (ONLY VISIBLE WHEN >= 1 ITEM SELECTED) */}
+      {(totalSelectedCount > 0 || includeActivation) && (
+        <div className="fixed bottom-5 left-1/2 z-40 max-w-[94vw] -translate-x-1/2">
+          <div
+            className={
+              darkMode
+                ? 'flex items-center gap-2.5 rounded-full border border-zinc-700/80 bg-zinc-900/95 px-3 py-2 shadow-2xl backdrop-blur-xl'
+                : 'flex items-center gap-2.5 rounded-full border border-zinc-200/80 bg-white/95 px-3 py-2 shadow-2xl backdrop-blur-xl'
+            }
+          >
+            <div className="pl-2 text-xs font-semibold whitespace-nowrap">
+              <span>{activePresetObj ? activePresetObj.label : '커스텀'}</span>
+              <span className="mx-1.5 text-zinc-400">·</span>
+              <span className={darkMode ? 'text-zinc-300' : 'text-zinc-600'}>
+                {selectedApps.size}개 앱 · {selectedTweaks.size}개 트윅
+              </span>
+            </div>
+
+            {selectedAppList.length > 0 && (
+              <div className="hidden items-center -space-x-1.5 sm:flex">
+                {selectedAppList.slice(0, 4).map((app) => (
+                  <div
+                    key={app.id}
+                    title={app.name}
+                    className={
+                      darkMode
+                        ? 'rounded-full ring-2 ring-zinc-900'
+                        : 'rounded-full ring-2 ring-white'
+                    }
+                  >
+                    <AppIcon app={app} size="xs" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className={darkMode ? 'h-4 w-px bg-zinc-700' : 'h-4 w-px bg-zinc-200'} />
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleShareLink}
+                title="설정 링크 복사"
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 transition hover:bg-[#f5f5f7]'
+                }
+              >
+                <IconLink className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPs1}
+                title=".ps1 파일 저장"
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 transition hover:bg-[#f5f5f7]'
+                }
+              >
+                <IconDownload className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowScriptModal(true)}
+                title="전체 스크립트 미리보기"
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-600 transition hover:bg-[#f5f5f7]'
+                }
+              >
+                <IconCode className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={clearAll}
+                title="선택 초기화"
+                aria-label="선택 초기화"
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 transition hover:bg-red-500/15 hover:text-red-400'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full text-zinc-500 transition hover:bg-red-50 hover:text-red-600'
+                }
+              >
+                <IconX className="h-4 w-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopyCommand}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0077ed]"
+            >
+              <IconCopy className="h-3.5 w-3.5" />
+              <span>명령어 복사</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 1: 윈도우 / 오피스 인증 실행 */}
+      {showActivationModal && (
+        <div
+          onClick={() => setShowActivationModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={
+              darkMode
+                ? 'w-full max-w-lg rounded-3xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl'
+                : 'w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl'
+            }
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold tracking-tight">윈도우 / 오피스 인증 실행</h3>
+              <button
+                type="button"
+                onClick={() => setShowActivationModal(false)}
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:text-white'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-500 hover:text-black'
+                }
+              >
+                <IconX className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className={darkMode ? 'mt-2 text-xs text-zinc-400' : 'mt-2 text-xs text-zinc-500'}>
+              관리자 권한으로 PowerShell을 실행한 뒤 아래 명령어를 붙여넣고 Enter를 누르세요.
+            </p>
+
+            <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl bg-[#111113] p-4 font-mono text-xs text-emerald-400">
+              <code className="truncate">{CONFIG.activationCmd}</code>
+              <button
+                type="button"
+                onClick={async () => {
+                  await copyToClipboard(CONFIG.activationCmd);
+                  triggerToast('인증 명령어가 복사되었습니다.');
+                }}
+                className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-zinc-200"
+              >
+                복사
+              </button>
+            </div>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-xs font-medium select-none">
+              <input
+                type="checkbox"
+                checked={includeActivation}
+                onChange={(e) => setIncludeActivation(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#0071e3]"
+              />
+              <span>생성되는 통합 PowerShell 스크립트 최상단에도 함께 포함</span>
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: 전체 PowerShell 스크립트 미리보기 */}
+      {showScriptModal && (
+        <div
+          onClick={() => setShowScriptModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={
+              darkMode
+                ? 'w-full max-w-2xl rounded-3xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl'
+                : 'w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl'
+            }
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold tracking-tight">생성된 PowerShell 스크립트</h3>
+                <p className="text-xs text-zinc-400">
+                  {selectedApps.size}개 앱 · {selectedTweaks.size}개 초기 설정
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowScriptModal(false)}
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:text-white'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-500 hover:text-black'
+                }
+              >
+                <IconX className="h-4 w-4" />
+              </button>
+            </div>
+
+            <pre className="mt-4 max-h-96 overflow-auto rounded-2xl bg-[#111113] p-4 font-mono text-xs leading-relaxed text-zinc-200">
+              <code>{generatedScript}</code>
+            </pre>
+
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadPs1}
+                className={
+                  darkMode
+                    ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700'
+                    : 'inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-200'
+                }
+              >
+                <IconDownload className="h-3.5 w-3.5" />
+                <span>.ps1 저장</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyCommand}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0077ed]"
+              >
+                <IconCopy className="h-3.5 w-3.5" />
+                <span>명령어 복사</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed top-16 left-1/2 z-50 -translate-x-1/2">
+          <div className="flex items-center gap-2 rounded-full bg-[#1d1d1f] px-4 py-2 text-xs font-medium text-white shadow-xl dark:bg-white dark:text-black">
+            <IconCheck className="h-3.5 w-3.5 text-[#0071e3]" />
+            <span>{toast}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
