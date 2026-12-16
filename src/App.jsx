@@ -1347,7 +1347,7 @@ const RAW_TWEAKS = [
   {
     id: 'mouseAccelOff',
     title: '마우스 가속(포인터 정확도 향상) 끄기',
-    description: 'FPS 게임 및 정밀 작업을 위해 이동 거리에 비례하는 1:1 마우스 감도를 유지합니다.',
+    description: 'FPS 게임 및 정밀 작업을 위해 이동 거리에 비례하는 1:1 마우스 감도를 유지합니다. (제어판 포인터 옵션 창 열기)',
     explorerRestart: false,
     commands: [
       'Start-Process control.exe -ArgumentList "main.cpl,,2"'
@@ -1356,7 +1356,7 @@ const RAW_TWEAKS = [
   {
     id: 'keyboardFast',
     title: '키보드 재입력 시간(가장 짧게) · 반복 속도(가장 빠름) 설정',
-    description: '백스페이스 및 방향키 연타 반응이 지연 없이 즉시 입력되도록 반복 속도를 최대로 높입니다.',
+    description: '백스페이스 및 방향키 연타 반응이 지연 없이 즉시 입력되도록 반복 속도를 최대로 높입니다. (제어판 키보드 속도 창 열기)',
     explorerRestart: false,
     commands: [
       'Start-Process control.exe -ArgumentList "keyboard"'
@@ -2278,9 +2278,6 @@ export default function App() {
     return list;
   }, [selectedApps]);
 
-  // ==========================================================================
-  // PowerShell 스크립트 생성기 (winget 자동 복구 · 소스 갱신 · 재시도 포함)
-  // ==========================================================================
   const generatedScript = useMemo(() => {
     const isEmpty =
       !includeActivation && selectedApps.size === 0 && selectedTweaks.size === 0;
@@ -2320,38 +2317,52 @@ export default function App() {
 
     if (wingetIds.length > 0) {
       lines.push('');
-      lines.push('# [1] winget 환경 점검 및 자동 복구');
-      lines.push('$winAppsPath = Join-Path $env:LOCALAPPDATA "Microsoft\\WindowsApps"');
-      lines.push('if ((Test-Path $winAppsPath) -and ($env:Path -notlike "*$winAppsPath*")) {');
-      lines.push('    $env:Path = "$env:Path;$winAppsPath"');
-      lines.push('}');
-      lines.push('');
+      lines.push('# [1] winget 버전 점검 및 자동 최신화 (구버전 충돌 방지)');
+      lines.push('$needWingetUpdate = $false');
       lines.push('if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {');
-      lines.push('    Write-Host "winget을 찾을 수 없어 App Installer 등록을 시도합니다..." -ForegroundColor Yellow');
-      lines.push('    try {');
-      lines.push('        Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe -ErrorAction Stop');
-      lines.push('    } catch {');
-      lines.push('        Write-Host "App Installer 등록 실패. Microsoft.WinGet.Client로 복구를 시도합니다..." -ForegroundColor Yellow');
-      lines.push('        try {');
-      lines.push('            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -ErrorAction Stop | Out-Null');
-      lines.push('            Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery -ErrorAction Stop | Out-Null');
-      lines.push('            Repair-WinGetPackageManager -AllUsers -Force -Latest -ErrorAction Stop');
-      lines.push('        } catch {');
-      lines.push('            Write-Host "최신 winget(App Installer) 패키지를 직접 다운로드하여 설치합니다..." -ForegroundColor Yellow');
-      lines.push('            $wingetBundle = Join-Path $env:TEMP "Microsoft.DesktopAppInstaller.msixbundle"');
-      lines.push('            Invoke-WebRequest -Uri "https://aka.ms/getwinget" -OutFile $wingetBundle -UseBasicParsing');
-      lines.push('            Add-AppxPackage -Path $wingetBundle');
-      lines.push('        }');
+      lines.push('    $needWingetUpdate = $true');
+      lines.push('} else {');
+      lines.push('    $wgVerText = (winget --version 2>$null | Out-String).Trim()');
+      lines.push("    if ($wgVerText -match '(\\d+\\.\\d+)') {");
+      lines.push('        if ([version]$matches[1] -lt [version]"1.7") { $needWingetUpdate = $true }');
+      lines.push('    } else {');
+      lines.push('        $needWingetUpdate = $true');
       lines.push('    }');
-      lines.push('    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User") + ";" + $winAppsPath');
+      lines.push('}');
+      lines.push('if ($needWingetUpdate) {');
+      lines.push('    Write-Host "구버전 또는 미설치 winget 감지 -> 최신 버전과 필수 패키지를 설치합니다..." -ForegroundColor Yellow');
+      lines.push("    $ProgressPreference = 'SilentlyContinue'");
+      lines.push('    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12');
+      lines.push('    $wgDir = Join-Path $env:TEMP "winget-update"');
+      lines.push('    New-Item -Path $wgDir -ItemType Directory -Force | Out-Null');
+      lines.push('    $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }');
+      lines.push('    try {');
+      lines.push('        $depZip = Join-Path $wgDir "deps.zip"');
+      lines.push('        $depDir = Join-Path $wgDir "deps"');
+      lines.push('        Invoke-WebRequest -Uri "https://github.com/microsoft/winget-cli/releases/latest/download/DesktopAppInstaller_Dependencies.zip" -OutFile $depZip -UseBasicParsing');
+      lines.push('        Expand-Archive -Path $depZip -DestinationPath $depDir -Force');
+      lines.push('        Get-ChildItem -Path (Join-Path $depDir $arch) -Include *.appx,*.msix -Recurse | ForEach-Object {');
+      lines.push('            Add-AppxPackage -Path $_.FullName -ErrorAction SilentlyContinue');
+      lines.push('        }');
+      lines.push('    } catch {');
+      lines.push('        Write-Host "의존성 패키지 자동 설치를 건너뛰고 본체 설치를 시도합니다." -ForegroundColor DarkGray');
+      lines.push('    }');
+      lines.push('    try {');
+      lines.push('        $wgBundle = Join-Path $wgDir "Microsoft.DesktopAppInstaller.msixbundle"');
+      lines.push('        Invoke-WebRequest -Uri "https://aka.ms/getwinget" -OutFile $wgBundle -UseBasicParsing');
+      lines.push('        Add-AppxPackage -Path $wgBundle');
+      lines.push('    } catch {');
+      lines.push('        Write-Host "[경고] winget 자동 업데이트 실패: $($_.Exception.Message)" -ForegroundColor Red');
+      lines.push('    }');
+      lines.push('    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")');
       lines.push('}');
       lines.push('');
       lines.push('if (Get-Command winget -ErrorAction SilentlyContinue) {');
       lines.push('    Write-Host "winget 소스 최신화 중..." -ForegroundColor DarkGray');
       lines.push('    winget source update --name winget | Out-Null');
       lines.push('    if ($LASTEXITCODE -ne 0) {');
-      lines.push('        Write-Host "winget 소스 재설정 시도 중..." -ForegroundColor Yellow');
       lines.push('        winget source reset --force | Out-Null');
+      lines.push('        winget source update --name winget | Out-Null');
       lines.push('    }');
       lines.push('');
       lines.push(`    # winget 앱 일괄 설치 (${wingetIds.length}개)`);
@@ -2361,7 +2372,7 @@ export default function App() {
       lines.push('    foreach ($id in $wingetApps) {');
       lines.push('        Write-Host ">> 설치 중: $id" -ForegroundColor Cyan');
       lines.push(
-        '        winget install --id $id --exact --source winget --silent --disable-interactivity --accept-package-agreements --accept-source-agreements'
+        '        winget install --id $id -e --source winget --silent --accept-package-agreements --accept-source-agreements'
       );
       lines.push('        if ($LASTEXITCODE -eq 0) {');
       lines.push('            Write-Host "   [완료] $id" -ForegroundColor Green');
@@ -2370,7 +2381,7 @@ export default function App() {
       lines.push('        } else {');
       lines.push('            Write-Host "   [재시도] 기본 모드로 재설치 시도: $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Yellow');
       lines.push(
-        '            winget install --id $id --exact --accept-package-agreements --accept-source-agreements'
+        '            winget install --id $id -e --source winget --accept-package-agreements --accept-source-agreements'
       );
       lines.push('            if ($LASTEXITCODE -eq 0) {');
       lines.push('                Write-Host "   [완료] $id" -ForegroundColor Green');
@@ -2382,7 +2393,7 @@ export default function App() {
       lines.push('        }');
       lines.push('    }');
       lines.push('} else {');
-      lines.push('    Write-Host "[오류] winget을 실행할 수 없습니다. Microsoft Store에서 \'앱 설치 관리자(App Installer)\'를 업데이트한 뒤 다시 실행해 주세요." -ForegroundColor Red');
+      lines.push('    Write-Host "[오류] winget을 실행할 수 없습니다. App Installer를 최신 버전으로 설치한 뒤 다시 실행해 주세요." -ForegroundColor Red');
       lines.push('}');
     }
 
