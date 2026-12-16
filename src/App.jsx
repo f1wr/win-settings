@@ -6,8 +6,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, memo } from '
 const CONFIG = {
   siteName: 'How to Setting my Windows',
   repoUrl: 'https://github.com/f1wr/win-settings',
-  issueRequestUrl:
-    'https://github.com/f1wr/win-settings/issues',
+  issueRequestUrl: 'https://github.com/f1wr/win-settings/issues',
   activationCmd: 'irm https://get.activated.win | iex',
   genpUrl: 'https://wiki.dbzer0.com/genp-guides/',
   mzkUrl: 'https://malzero.xyz/download',
@@ -15,7 +14,7 @@ const CONFIG = {
 };
 
 // ============================================================================
-// 2. 정적 데이터 정의 (10개 카테고리 · 80개 앱 · 17개 윈도우 초기 설정)
+// 2. 정적 데이터 정의 (10개 카테고리 · 83개 앱 · 17개 윈도우 초기 설정)
 // ============================================================================
 const CATEGORIES = [
   {
@@ -468,9 +467,7 @@ const RAW_APPS = [
     type: 'winget',
     wingetId: 'KakaoEntertainmentCorp.MelonPlayer',
     url: 'https://www.melon.com/',
-    icons: [
-      'https://www.google.com/s2/favicons?domain=melon.com&sz=128'
-    ],
+    icons: ['https://www.google.com/s2/favicons?domain=melon.com&sz=128'],
     glyph: 'play',
     color: '#00CD3C',
     description: '국내 대표 음원 스트리밍 플레이어'
@@ -1362,7 +1359,7 @@ const RAW_TWEAKS = [
     description: '백스페이스 및 방향키 연타 반응이 지연 없이 즉시 입력되도록 반복 속도를 최대로 높입니다.',
     explorerRestart: false,
     commands: [
-      'Start-Process control.exe -ArgumentList "keyboard"   ',
+      'Start-Process control.exe -ArgumentList "keyboard"'
     ]
   },
   {
@@ -2281,6 +2278,9 @@ export default function App() {
     return list;
   }, [selectedApps]);
 
+  // ==========================================================================
+  // PowerShell 스크립트 생성기 (winget 자동 복구 · 소스 갱신 · 재시도 포함)
+  // ==========================================================================
   const generatedScript = useMemo(() => {
     const isEmpty =
       !includeActivation && selectedApps.size === 0 && selectedTweaks.size === 0;
@@ -2289,12 +2289,13 @@ export default function App() {
       return [
         '# How to Setting my Windows · PowerShell Setup Script',
         '# 아래에서 설치할 앱이나 윈도우 초기 설정을 선택해 주세요.'
-      ].join('\n');
+      ].join('\r\n');
     }
 
     const lines = [
       '# How to Setting my Windows · PowerShell Setup Script (관리자 권한 실행)',
       '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
+      '$OutputEncoding = [System.Text.Encoding]::UTF8',
       "$ErrorActionPreference = 'Continue'"
     ];
 
@@ -2319,14 +2320,69 @@ export default function App() {
 
     if (wingetIds.length > 0) {
       lines.push('');
-      lines.push(`# [1] winget 앱 일괄 설치 (${wingetIds.length}개)`);
-      lines.push('$wingetApps = @(');
-      wingetIds.forEach((pkg) => lines.push(`    "${pkg}"`));
-      lines.push(')');
-      lines.push('foreach ($id in $wingetApps) {');
+      lines.push('# [1] winget 환경 점검 및 자동 복구');
+      lines.push('$winAppsPath = Join-Path $env:LOCALAPPDATA "Microsoft\\WindowsApps"');
+      lines.push('if ((Test-Path $winAppsPath) -and ($env:Path -notlike "*$winAppsPath*")) {');
+      lines.push('    $env:Path = "$env:Path;$winAppsPath"');
+      lines.push('}');
+      lines.push('');
+      lines.push('if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {');
+      lines.push('    Write-Host "winget을 찾을 수 없어 App Installer 등록을 시도합니다..." -ForegroundColor Yellow');
+      lines.push('    try {');
+      lines.push('        Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe -ErrorAction Stop');
+      lines.push('    } catch {');
+      lines.push('        Write-Host "App Installer 등록 실패. Microsoft.WinGet.Client로 복구를 시도합니다..." -ForegroundColor Yellow');
+      lines.push('        try {');
+      lines.push('            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -ErrorAction Stop | Out-Null');
+      lines.push('            Install-Module -Name Microsoft.WinGet.Client -Force -Repository PSGallery -ErrorAction Stop | Out-Null');
+      lines.push('            Repair-WinGetPackageManager -AllUsers -Force -Latest -ErrorAction Stop');
+      lines.push('        } catch {');
+      lines.push('            Write-Host "최신 winget(App Installer) 패키지를 직접 다운로드하여 설치합니다..." -ForegroundColor Yellow');
+      lines.push('            $wingetBundle = Join-Path $env:TEMP "Microsoft.DesktopAppInstaller.msixbundle"');
+      lines.push('            Invoke-WebRequest -Uri "https://aka.ms/getwinget" -OutFile $wingetBundle -UseBasicParsing');
+      lines.push('            Add-AppxPackage -Path $wingetBundle');
+      lines.push('        }');
+      lines.push('    }');
+      lines.push('    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User") + ";" + $winAppsPath');
+      lines.push('}');
+      lines.push('');
+      lines.push('if (Get-Command winget -ErrorAction SilentlyContinue) {');
+      lines.push('    Write-Host "winget 소스 최신화 중..." -ForegroundColor DarkGray');
+      lines.push('    winget source update --name winget | Out-Null');
+      lines.push('    if ($LASTEXITCODE -ne 0) {');
+      lines.push('        Write-Host "winget 소스 재설정 시도 중..." -ForegroundColor Yellow');
+      lines.push('        winget source reset --force | Out-Null');
+      lines.push('    }');
+      lines.push('');
+      lines.push(`    # winget 앱 일괄 설치 (${wingetIds.length}개)`);
+      lines.push('    $wingetApps = @(');
+      wingetIds.forEach((pkg) => lines.push(`        "${pkg}"`));
+      lines.push('    )');
+      lines.push('    foreach ($id in $wingetApps) {');
+      lines.push('        Write-Host ">> 설치 중: $id" -ForegroundColor Cyan');
       lines.push(
-        '    winget install --id $id -e --silent --accept-package-agreements --accept-source-agreements'
+        '        winget install --id $id --exact --source winget --silent --disable-interactivity --accept-package-agreements --accept-source-agreements'
       );
+      lines.push('        if ($LASTEXITCODE -eq 0) {');
+      lines.push('            Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('        } elseif ($LASTEXITCODE -in @(-1978335189, -1978335135)) {');
+      lines.push('            Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('        } else {');
+      lines.push('            Write-Host "   [재시도] 기본 모드로 재설치 시도: $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Yellow');
+      lines.push(
+        '            winget install --id $id --exact --accept-package-agreements --accept-source-agreements'
+      );
+      lines.push('            if ($LASTEXITCODE -eq 0) {');
+      lines.push('                Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('            } elseif ($LASTEXITCODE -in @(-1978335189, -1978335135)) {');
+      lines.push('                Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('            } else {');
+      lines.push('                Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('            }');
+      lines.push('        }');
+      lines.push('    }');
+      lines.push('} else {');
+      lines.push('    Write-Host "[오류] winget을 실행할 수 없습니다. Microsoft Store에서 \'앱 설치 관리자(App Installer)\'를 업데이트한 뒤 다시 실행해 주세요." -ForegroundColor Red');
       lines.push('}');
     }
 
@@ -2362,7 +2418,7 @@ export default function App() {
       }
     }
 
-    return lines.join('\n');
+    return lines.join('\r\n');
   }, [includeActivation, selectedApps, selectedTweaks]);
 
   const totalSelectedCount = selectedApps.size + selectedTweaks.size;
