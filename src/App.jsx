@@ -5,9 +5,9 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, memo } from '
 // ============================================================================
 const CONFIG = {
   siteName: 'How to Setting my Windows',
-  repoUrl: 'https://github.com/your-username/how-to-setting-my-windows',
+  repoUrl: 'https://github.com/f1wr/win-settings',
   issueRequestUrl:
-    'https://github.com/your-username/how-to-setting-my-windows/issues/new?title=%5B%EC%95%B1%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD%5D%20&body=%23%23%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8%20%EC%9D%B4%EB%A6%84%0A-%20%0A%0A%23%23%20%EA%B3%B5%EC%8B%9D%20%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EB%98%90%EB%8A%94%20winget%20ID%0A-%20%0A%0A%23%23%20%EC%B6%94%EC%B2%9C%20%EC%B9%B4%ED%85%8C%EA%B3%A0%EB%A6%AC%0A-%20',
+    'https://github.com/f1wr/win-settings/issues',
   activationCmd: 'irm https://get.activated.win | iex',
   genpUrl: 'https://wiki.dbzer0.com/genp-guides/',
   mzkUrl: 'https://malzero.xyz/download',
