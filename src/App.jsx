@@ -1353,9 +1353,7 @@ const RAW_TWEAKS = [
     description: 'FPS 게임 및 정밀 작업을 위해 이동 거리에 비례하는 1:1 마우스 감도를 유지합니다.',
     explorerRestart: false,
     commands: [
-      'reg add "HKCU\\Control Panel\\Mouse" /v MouseSpeed /t REG_SZ /d "0" /f',
-      'reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold1 /t REG_SZ /d "0" /f',
-      'reg add "HKCU\\Control Panel\\Mouse" /v MouseThreshold2 /t REG_SZ /d "0" /f'
+      'Start-Process control.exe -ArgumentList "main.cpl,,2"'
     ]
   },
   {
@@ -1364,8 +1362,7 @@ const RAW_TWEAKS = [
     description: '백스페이스 및 방향키 연타 반응이 지연 없이 즉시 입력되도록 반복 속도를 최대로 높입니다.',
     explorerRestart: false,
     commands: [
-      'reg add "HKCU\\Control Panel\\Keyboard" /v KeyboardDelay /t REG_SZ /d "0" /f',
-      'reg add "HKCU\\Control Panel\\Keyboard" /v KeyboardSpeed /t REG_SZ /d "31" /f'
+      'Start-Process control.exe -ArgumentList "keyboard"   ',
     ]
   },
   {
