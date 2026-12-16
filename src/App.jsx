@@ -1347,7 +1347,7 @@ const RAW_TWEAKS = [
   {
     id: 'mouseAccelOff',
     title: '마우스 가속(포인터 정확도 향상) 끄기',
-    description: '제어판 마우스 포인터 옵션 창을 열어 포인터 정확도 향상을 직접 해제합니다.',
+    description: '제어판 마우스 [포인터 옵션] 창을 열어 포인터 정확도 향상(가속)을 직접 해제할 수 있도록 띄웁니다.',
     explorerRestart: false,
     commands: [
       'Start-Process control.exe -ArgumentList "main.cpl,,2"'
@@ -1356,7 +1356,7 @@ const RAW_TWEAKS = [
   {
     id: 'keyboardFast',
     title: '키보드 재입력 시간(가장 짧게) · 반복 속도(가장 빠름) 설정',
-    description: '제어판 키보드 속도 설정 창을 열어 재입력 시간과 반복 속도를 직접 조절합니다.',
+    description: '제어판 [키보드 속성] 창을 열어 재입력 시간(가장 짧게)과 반복 속도(가장 빠름)를 직접 설정할 수 있도록 띄웁니다.',
     explorerRestart: false,
     commands: [
       'Start-Process control.exe -ArgumentList "keyboard"'
@@ -2291,9 +2291,12 @@ export default function App() {
 
     const lines = [
       '# How to Setting my Windows · PowerShell Setup Script (관리자 권한 실행)',
+      "# (참고: 실행 중 창 내부를 클릭해 제목이 '선택'으로 바뀌면 일시정지됩니다. Enter 또는 Esc를 누르세요.)",
       '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
       '$OutputEncoding = [System.Text.Encoding]::UTF8',
-      "$ErrorActionPreference = 'Continue'"
+      "$ErrorActionPreference = 'Continue'",
+      "$ProgressPreference = 'SilentlyContinue'",
+      '[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12'
     ];
 
     if (includeActivation) {
@@ -2317,7 +2320,67 @@ export default function App() {
 
     if (wingetIds.length > 0) {
       lines.push('');
-      lines.push('# [1] winget 버전 점검 및 자동 최신화 (구버전 충돌 방지)');
+      lines.push('# [1] winget 환경 점검 및 MSIX/UWP 런타임 자동 복구 준비');
+      lines.push('$wgTempDir = Join-Path $env:TEMP "win-settings-winget"');
+      lines.push('New-Item -Path $wgTempDir -ItemType Directory -Force | Out-Null');
+      lines.push('$script:msixDepsReady = $false');
+      lines.push('');
+      lines.push('function Download-FastFile {');
+      lines.push('    param([string]$Url, [string]$OutFile)');
+      lines.push('    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {');
+      lines.push('        & curl.exe -fL --connect-timeout 20 --retry 2 --progress-bar $Url -o $OutFile');
+      lines.push('        if ($LASTEXITCODE -eq 0 -and (Test-Path $OutFile)) { return $true }');
+      lines.push('    }');
+      lines.push('    try {');
+      lines.push('        Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -TimeoutSec 120');
+      lines.push('        return (Test-Path $OutFile)');
+      lines.push('    } catch {');
+      lines.push('        Write-Host "      [다운로드 실패] $($_.Exception.Message)" -ForegroundColor Red');
+      lines.push('        return $false');
+      lines.push('    }');
+      lines.push('}');
+      lines.push('');
+      lines.push('function Install-MsixRuntimeDeps {');
+      lines.push('    if ($script:msixDepsReady) { return }');
+      lines.push('    $depZip = Join-Path $wgTempDir "DesktopAppInstaller_Dependencies.zip"');
+      lines.push('    $depDir = Join-Path $wgTempDir "deps"');
+      lines.push('    Write-Host "   [1/3] 공식 MSIX 런타임 패키지(VCLibs x86/x64 등) 다운로드 중..." -ForegroundColor Yellow');
+      lines.push('    $ok = Download-FastFile -Url "https://github.com/microsoft/winget-cli/releases/latest/download/DesktopAppInstaller_Dependencies.zip" -OutFile $depZip');
+      lines.push('    if ($ok) {');
+      lines.push('        Write-Host "   [2/3] 압축 해제 및 x86/x64 필수 런타임 등록 중..." -ForegroundColor DarkGray');
+      lines.push('        Expand-Archive -Path $depZip -DestinationPath $depDir -Force');
+      lines.push('        $archList = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { @("arm64", "x64", "x86") } else { @("x64", "x86") }');
+      lines.push('        foreach ($a in $archList) {');
+      lines.push('            $archPath = Join-Path $depDir $a');
+      lines.push('            if (Test-Path $archPath) {');
+      lines.push('                Get-ChildItem -Path $archPath -Include *.appx,*.msix -Recurse | ForEach-Object {');
+      lines.push('                    Write-Host "      -> 등록: $($_.Name)" -ForegroundColor DarkGray');
+      lines.push('                    try {');
+      lines.push('                        Add-AppxPackage -Path $_.FullName -ErrorAction Stop');
+      lines.push('                    } catch {');
+      lines.push('                        # 이미 상위 버전이 설치된 경우 무시');
+      lines.push('                    }');
+      lines.push('                }');
+      lines.push('            }');
+      lines.push('        }');
+      lines.push('    }');
+      lines.push('    if (Get-Command winget -ErrorAction SilentlyContinue) {');
+      lines.push('        $hasVcX86 = Get-AppxPackage -Name "Microsoft.VCLibs.140.00" -ErrorAction SilentlyContinue | Where-Object { $_.Architecture -eq "X86" }');
+      lines.push('        if (-not $hasVcX86) {');
+      lines.push('            winget install --id Microsoft.VCLibs.14 -e --source winget -a x86 --force --silent --accept-package-agreements --accept-source-agreements');
+      lines.push('        }');
+      lines.push('        $hasVcDeskX86 = Get-AppxPackage -Name "Microsoft.VCLibs.140.00.UWPDesktop" -ErrorAction SilentlyContinue | Where-Object { $_.Architecture -eq "X86" }');
+      lines.push('        if (-not $hasVcDeskX86) {');
+      lines.push('            winget install --id Microsoft.VCLibs.Desktop.14 -e --source winget -a x86 --force --silent --accept-package-agreements --accept-source-agreements');
+      lines.push('        }');
+      lines.push('        $hasXaml = Get-AppxPackage -Name "Microsoft.UI.Xaml.2.8" -ErrorAction SilentlyContinue');
+      lines.push('        if (-not $hasXaml) {');
+      lines.push('            winget install --id Microsoft.UI.Xaml.2.8 -e --source winget --silent --accept-package-agreements --accept-source-agreements');
+      lines.push('        }');
+      lines.push('    }');
+      lines.push('    $script:msixDepsReady = $true');
+      lines.push('}');
+      lines.push('');
       lines.push('$needWingetUpdate = $false');
       lines.push('if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {');
       lines.push('    $needWingetUpdate = $true');
@@ -2331,33 +2394,14 @@ export default function App() {
       lines.push('}');
       lines.push('if ($needWingetUpdate) {');
       lines.push('    Write-Host "구버전 또는 미설치 winget 감지 -> 최신 버전과 필수 패키지를 설치합니다..." -ForegroundColor Yellow');
-      lines.push("    $ProgressPreference = 'SilentlyContinue'");
-      lines.push('    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12');
-      lines.push('    $wgDir = Join-Path $env:TEMP "winget-update"');
-      lines.push('    New-Item -Path $wgDir -ItemType Directory -Force | Out-Null');
-      lines.push('    $depArches = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { @("arm64", "x64", "x86") } else { @("x64", "x86") }');
-      lines.push('    try {');
-      lines.push('        $depZip = Join-Path $wgDir "deps.zip"');
-      lines.push('        $depDir = Join-Path $wgDir "deps"');
-      lines.push('        Invoke-WebRequest -Uri "https://github.com/microsoft/winget-cli/releases/latest/download/DesktopAppInstaller_Dependencies.zip" -OutFile $depZip -UseBasicParsing');
-      lines.push('        Expand-Archive -Path $depZip -DestinationPath $depDir -Force');
-      lines.push('        foreach ($a in $depArches) {');
-      lines.push('            $archPath = Join-Path $depDir $a');
-      lines.push('            if (Test-Path $archPath) {');
-      lines.push('                Get-ChildItem -Path $archPath -Include *.appx,*.msix -Recurse | ForEach-Object {');
-      lines.push('                    Add-AppxPackage -Path $_.FullName -ErrorAction SilentlyContinue');
-      lines.push('                }');
-      lines.push('            }');
+      lines.push('    Install-MsixRuntimeDeps');
+      lines.push('    $wgBundle = Join-Path $wgTempDir "Microsoft.DesktopAppInstaller.msixbundle"');
+      lines.push('    if (Download-FastFile -Url "https://aka.ms/getwinget" -OutFile $wgBundle) {');
+      lines.push('        try {');
+      lines.push('            Add-AppxPackage -Path $wgBundle -ErrorAction Stop');
+      lines.push('        } catch {');
+      lines.push('            Write-Host "[경고] winget 자동 업데이트 실패: $($_.Exception.Message)" -ForegroundColor Red');
       lines.push('        }');
-      lines.push('    } catch {');
-      lines.push('        Write-Host "의존성 패키지 자동 설치를 건너뛰고 본체 설치를 시도합니다." -ForegroundColor DarkGray');
-      lines.push('    }');
-      lines.push('    try {');
-      lines.push('        $wgBundle = Join-Path $wgDir "Microsoft.DesktopAppInstaller.msixbundle"');
-      lines.push('        Invoke-WebRequest -Uri "https://aka.ms/getwinget" -OutFile $wgBundle -UseBasicParsing');
-      lines.push('        Add-AppxPackage -Path $wgBundle');
-      lines.push('    } catch {');
-      lines.push('        Write-Host "[경고] winget 자동 업데이트 실패: $($_.Exception.Message)" -ForegroundColor Red');
       lines.push('    }');
       lines.push('    $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")');
       lines.push('}');
@@ -2371,7 +2415,6 @@ export default function App() {
       lines.push('    }');
       lines.push('');
       lines.push(`    # winget 앱 일괄 설치 (${wingetIds.length}개)`);
-      lines.push('    $uwpDepsInstalled = $false');
       lines.push('    $alreadyInstalledCodes = @(-1978335189, -1978335135, -1978334962, -1978334963)');
       lines.push('    $wingetApps = @(');
       wingetIds.forEach((pkg) => lines.push(`        "${pkg}"`));
@@ -2386,16 +2429,9 @@ export default function App() {
       lines.push('        } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
       lines.push('            Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
       lines.push('        } elseif ($LASTEXITCODE -eq -1978334972) {');
-      lines.push('            Write-Host "   [종속성 복구] MSIX/UWP 필수 런타임(VCLibs x86/x64, UI.Xaml) 설치 후 재시도: $id" -ForegroundColor Yellow');
-      lines.push('            if (-not $uwpDepsInstalled) {');
-      lines.push('                $rtArches = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { @("arm64", "x64", "x86") } else { @("x64", "x86") }');
-      lines.push('                foreach ($depId in @("Microsoft.VCLibs.14", "Microsoft.VCLibs.Desktop.14", "Microsoft.UI.Xaml.2.8")) {');
-      lines.push('                    foreach ($a in $rtArches) {');
-      lines.push('                        winget install --id $depId -e --source winget --architecture $a --force --silent --accept-package-agreements --accept-source-agreements | Out-Null');
-      lines.push('                    }');
-      lines.push('                }');
-      lines.push('                $uwpDepsInstalled = $true');
-      lines.push('            }');
+      lines.push('            Write-Host "   [종속성 복구] MSIX/UWP 필수 런타임 설치 후 재시도: $id" -ForegroundColor Yellow');
+      lines.push('            Install-MsixRuntimeDeps');
+      lines.push('            Write-Host "   [3/3] $id 재설치 실행 중..." -ForegroundColor Cyan');
       lines.push(
         '            winget install --id $id -e --source winget --silent --accept-package-agreements --accept-source-agreements'
       );
@@ -2404,7 +2440,16 @@ export default function App() {
       lines.push('            } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
       lines.push('                Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
       lines.push('            } else {');
-      lines.push('                Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push(
+        '                winget install --id $id -e --source winget --accept-package-agreements --accept-source-agreements'
+      );
+      lines.push('                if ($LASTEXITCODE -eq 0) {');
+      lines.push('                    Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('                } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
+      lines.push('                    Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('                } else {');
+      lines.push('                    Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('                }');
       lines.push('            }');
       lines.push('        } else {');
       lines.push('            Write-Host "   [재시도] 기본 모드로 재설치 시도: $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Yellow');
@@ -2456,6 +2501,10 @@ export default function App() {
         lines.push('Stop-Process -Name explorer -Force');
       }
     }
+
+    lines.push('');
+    lines.push('Write-Host ""');
+    lines.push('Write-Host "=== 모든 작업이 완료되었습니다 ===" -ForegroundColor Green');
 
     return lines.join('\r\n');
   }, [includeActivation, selectedApps, selectedTweaks]);
