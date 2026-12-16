@@ -44,7 +44,7 @@
 ## 로컬 실행 방법
 
 ```bash
-git clone [https://github.com/본인아이디/win-setting.git](https://github.com/본인아이디/win-setting.git)
-cd win-setting
+git clone [https://github.com/f1wr/win-settings.git](https://github.com/f1wr/win-settings.git)
+cd win-settings
 npm install
 npm run dev
