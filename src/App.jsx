@@ -1347,7 +1347,7 @@ const RAW_TWEAKS = [
   {
     id: 'mouseAccelOff',
     title: '마우스 가속(포인터 정확도 향상) 끄기',
-    description: 'FPS 게임 및 정밀 작업을 위해 이동 거리에 비례하는 1:1 마우스 감도를 유지합니다. (제어판 포인터 옵션 창 열기)',
+    description: '제어판 마우스 포인터 옵션 창을 열어 포인터 정확도 향상을 직접 해제합니다.',
     explorerRestart: false,
     commands: [
       'Start-Process control.exe -ArgumentList "main.cpl,,2"'
@@ -1356,7 +1356,7 @@ const RAW_TWEAKS = [
   {
     id: 'keyboardFast',
     title: '키보드 재입력 시간(가장 짧게) · 반복 속도(가장 빠름) 설정',
-    description: '백스페이스 및 방향키 연타 반응이 지연 없이 즉시 입력되도록 반복 속도를 최대로 높입니다. (제어판 키보드 속도 창 열기)',
+    description: '제어판 키보드 속도 설정 창을 열어 재입력 시간과 반복 속도를 직접 조절합니다.',
     explorerRestart: false,
     commands: [
       'Start-Process control.exe -ArgumentList "keyboard"'
@@ -2335,14 +2335,19 @@ export default function App() {
       lines.push('    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12');
       lines.push('    $wgDir = Join-Path $env:TEMP "winget-update"');
       lines.push('    New-Item -Path $wgDir -ItemType Directory -Force | Out-Null');
-      lines.push('    $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }');
+      lines.push('    $depArches = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { @("arm64", "x64", "x86") } else { @("x64", "x86") }');
       lines.push('    try {');
       lines.push('        $depZip = Join-Path $wgDir "deps.zip"');
       lines.push('        $depDir = Join-Path $wgDir "deps"');
       lines.push('        Invoke-WebRequest -Uri "https://github.com/microsoft/winget-cli/releases/latest/download/DesktopAppInstaller_Dependencies.zip" -OutFile $depZip -UseBasicParsing');
       lines.push('        Expand-Archive -Path $depZip -DestinationPath $depDir -Force');
-      lines.push('        Get-ChildItem -Path (Join-Path $depDir $arch) -Include *.appx,*.msix -Recurse | ForEach-Object {');
-      lines.push('            Add-AppxPackage -Path $_.FullName -ErrorAction SilentlyContinue');
+      lines.push('        foreach ($a in $depArches) {');
+      lines.push('            $archPath = Join-Path $depDir $a');
+      lines.push('            if (Test-Path $archPath) {');
+      lines.push('                Get-ChildItem -Path $archPath -Include *.appx,*.msix -Recurse | ForEach-Object {');
+      lines.push('                    Add-AppxPackage -Path $_.FullName -ErrorAction SilentlyContinue');
+      lines.push('                }');
+      lines.push('            }');
       lines.push('        }');
       lines.push('    } catch {');
       lines.push('        Write-Host "의존성 패키지 자동 설치를 건너뛰고 본체 설치를 시도합니다." -ForegroundColor DarkGray');
@@ -2366,6 +2371,8 @@ export default function App() {
       lines.push('    }');
       lines.push('');
       lines.push(`    # winget 앱 일괄 설치 (${wingetIds.length}개)`);
+      lines.push('    $uwpDepsInstalled = $false');
+      lines.push('    $alreadyInstalledCodes = @(-1978335189, -1978335135, -1978334962, -1978334963)');
       lines.push('    $wingetApps = @(');
       wingetIds.forEach((pkg) => lines.push(`        "${pkg}"`));
       lines.push('    )');
@@ -2376,8 +2383,29 @@ export default function App() {
       );
       lines.push('        if ($LASTEXITCODE -eq 0) {');
       lines.push('            Write-Host "   [완료] $id" -ForegroundColor Green');
-      lines.push('        } elseif ($LASTEXITCODE -in @(-1978335189, -1978335135)) {');
+      lines.push('        } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
       lines.push('            Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('        } elseif ($LASTEXITCODE -eq -1978334972) {');
+      lines.push('            Write-Host "   [종속성 복구] MSIX/UWP 필수 런타임(VCLibs x86/x64, UI.Xaml) 설치 후 재시도: $id" -ForegroundColor Yellow');
+      lines.push('            if (-not $uwpDepsInstalled) {');
+      lines.push('                $rtArches = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { @("arm64", "x64", "x86") } else { @("x64", "x86") }');
+      lines.push('                foreach ($depId in @("Microsoft.VCLibs.14", "Microsoft.VCLibs.Desktop.14", "Microsoft.UI.Xaml.2.8")) {');
+      lines.push('                    foreach ($a in $rtArches) {');
+      lines.push('                        winget install --id $depId -e --source winget --architecture $a --force --silent --accept-package-agreements --accept-source-agreements | Out-Null');
+      lines.push('                    }');
+      lines.push('                }');
+      lines.push('                $uwpDepsInstalled = $true');
+      lines.push('            }');
+      lines.push(
+        '            winget install --id $id -e --source winget --silent --accept-package-agreements --accept-source-agreements'
+      );
+      lines.push('            if ($LASTEXITCODE -eq 0) {');
+      lines.push('                Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('            } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
+      lines.push('                Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('            } else {');
+      lines.push('                Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('            }');
       lines.push('        } else {');
       lines.push('            Write-Host "   [재시도] 기본 모드로 재설치 시도: $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Yellow');
       lines.push(
@@ -2385,7 +2413,7 @@ export default function App() {
       );
       lines.push('            if ($LASTEXITCODE -eq 0) {');
       lines.push('                Write-Host "   [완료] $id" -ForegroundColor Green');
-      lines.push('            } elseif ($LASTEXITCODE -in @(-1978335189, -1978335135)) {');
+      lines.push('            } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
       lines.push('                Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
       lines.push('            } else {');
       lines.push('                Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
@@ -2728,7 +2756,7 @@ export default function App() {
               : 'mx-auto mt-5 max-w-xl text-sm text-zinc-500 sm:text-base'
           }
         >
-          엄선된 83개 앱과 17개 윈도우 초기 설정을 골라보세요.
+          엄선된 {APPS.length}개 앱과 {TWEAKS.length}개 윈도우 초기 설정을 골라보세요.
           <br />
           PowerShell 명령어를 자동으로 작성해 드립니다.
         </p>
