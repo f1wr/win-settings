@@ -1473,7 +1473,7 @@ const PRESETS = [
       'powertoys',
       'everything',
       'bandizip',
-      'notepadpp'
+      'notepadpp',
       'discord',
       'vscode',
       'git',
