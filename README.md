@@ -1,50 +1,91 @@
-# How to Setting my Windows
+<div align="center">
+  <img src="./public/icon.svg" alt="How to Setting my Windows" width="84" height="84" />
+  <h1>How to Setting my Windows</h1>
+  <p>
+    윈도우 10/11 포맷 및 초기 세팅 시 필요한 프로그램 설치와 시스템 최적화 트윅을<br />
+    한 번에 처리할 수 있는 <strong>PowerShell 스크립트 생성기</strong>입니다.
+  </p>
 
-윈도우 10/11 포맷 및 초기 세팅 시 필요한 프로그램 설치와 시스템 최적화 트윅을 한 번에 처리할 수 있는 **PowerShell 스크립트 생성기**입니다.
+  <p>
+    <a href="https://win-settings.vercel.app">
+      <img src="https://img.shields.io/badge/Live_Demo-win--settings.vercel.app-0071e3?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+    </a>
+    <a href="https://github.com/f1wr/win-settings/issues">
+      <img src="https://img.shields.io/badge/App_Request-GitHub_Issues-181717?style=for-the-badge&logo=github&logoColor=white" alt="App Request" />
+    </a>
+  </p>
 
-🔗 **사이트 바로가기:** `https://win-settings.vercel.app`
-
----
-
-## 주요 기능
-
-* **큐레이션된 83개 프로그램 (10개 카테고리)**
-  * 웹 브라우저, 필수 유틸리티, 메신저, 미디어, 문서, 게이밍, 보안·네트워크, 하드웨어 점검, 개발 도구, AI 데스크톱 앱 지원
-  * `winget` 자동 설치 및 공식 다운로드 페이지 리다이렉트 통합 지원
-  * 카테고리별 추천 앱 우선 정렬 (추천 → 영문순 → 한글순)
-* **윈도우 초기 설정 트윅 (17종)**
-  * 파일 확장명·숨김 파일 표시, 탐색기 '내 PC' 기본 실행, 최근 사용 항목 숨기기
-  * 작업 표시줄 왼쪽 정렬, 검색 상자·위젯 숨기기, 날짜에 요일 표시
-  * 최대 절전 모드 끄기, 고성능 전원 옵션, 마우스 가속 끄기, 키보드 반응 속도 최적화
-  * GameDVR 비활성화, 윈도우 업데이트 일시 정지, HVCI(메모리 무결성) 강제 활성화 등
-* **편의 기능**
-  * **원클릭 프리셋:** 기본 / 게이밍 / 개발자 / 사무·업무 구성 즉시 적용
-  * **스크립트 출력:** 클립보드 원클릭 복사 및 UTF-8 BOM 포함 `.ps1` 파일 다운로드
-  * **설정 공유:** 현재 선택한 앱과 트윅 구성을 URL 링크로 공유
-  * **보조 도구 연결:** Windows/Office 인증, Adobe GenP 가이드, Malware Zero Kit, 구라 제거기 빠른 이동
-
----
-
-## 사용 방법
-
-1. 사이트에서 설치할 프로그램과 적용할 윈도우 트윅을 선택합니다.
-2. 하단 바에서 **명령어 복사** 또는 **`.ps1` 다운로드**를 클릭합니다.
-3. Windows에서 **PowerShell(또는 Windows 터미널)을 관리자 권한으로 실행**한 뒤 붙여넣어 실행합니다.
+  <p>
+    <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+    <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell" />
+  </p>
+</div>
 
 ---
 
-## 기술 스택
+## ✨ 주요 기능
 
-* **Frontend:** React, Vite
-* **Styling:** Tailwind CSS
-* **Deployment:** Vercel
+### 1. 큐레이션된 83개 프로그램 (10개 카테고리)
+* **지원 카테고리:** 웹 브라우저 · 필수 유틸리티 · 메신저/협업 · 미디어/캡처 · 문서/생산성 · 게이밍/런타임 · 보안/네트워크 · 하드웨어/시스템 점검 · 개발 도구/터미널 · AI 데스크톱 앱
+* `winget` 자동 설치 및 공식 다운로드 페이지 열기 통합 지원
+* 카테고리별 직관적인 정렬 (**추천 → 영문순 → 한글순**)
+
+### 2. 안정적인 `winget` 자동 복구 로직
+* 구버전 또는 미설치 `winget` 환경 자동 감지 및 최신화
+* `0x80073cf3` 등 MSIX/UWP 종속성 누락 오류 시 필수 런타임(`VCLibs`, `UI.Xaml`) 자동 설치 후 재시도
+* 진행률 출력 및 소스 자동 갱신으로 신규 윈도우·VM 환경에서도 안정적 실행
+
+### 3. 윈도우 초기 설정 트윅 (17종)
+| 분류 | 포함 항목 |
+| :--- | :--- |
+| **탐색기 · 작업 표시줄** | 파일 확장명·숨김 파일 표시, '내 PC' 기본 실행, 최근 사용 항목 숨기기, 작업 표시줄 왼쪽 정렬, 검색 상자·위젯 숨기기, 날짜 요일 표시 |
+| **전원 · 성능** | 최대 절전 모드 끄기, 고성능/최고의 성능 전원 옵션, 디스플레이 꺼짐 비활성화, GameDVR 비활성화 |
+| **입력 장치** | 마우스 가속(포인터 정확도 향상) 끄기 및 키보드 반응 속도 설정 제어판 바로 열기 |
+| **시스템 · 보안** | 맞춤형 광고 ID 비활성화, 윈도우 업데이트 일시 정지(3000년), HVCI(메모리 무결성) 강제 활성화 |
+
+### 4. 편의 기능
+* **원클릭 프리셋:** `기본` / `게이밍` / `개발자` / `사무·업무` 구성을 버튼 한 번으로 적용
+* **유연한 스크립트 출력:** 클립보드 복사 및 UTF-8 BOM 포함 `.ps1` 파일 다운로드
+* **URL 설정 공유:** 현재 선택한 앱과 트윅 구성을 링크 하나로 그대로 공유
+* **다크 모드 & 단축키:** 라이트/다크 테마 전환, `⌘K` / `/` 빠른 검색 지원
+* **보조 도구 연결:** Windows/Office 인증, Adobe GenP 가이드, Malware Zero Kit, 구라 제거기 빠른 이동
 
 ---
 
-## 로컬 실행 방법
+## 🚀 사용 방법
+
+1. [**win-settings.vercel.app**](https://win-settings.vercel.app)에 접속해 설치할 앱과 적용할 트윅(또는 프리셋)을 선택합니다.
+2. **명령어 복사** 또는 **`.ps1` 저장** 버튼을 클릭합니다.
+3. Windows에서 **PowerShell(또는 Windows 터미널)을 관리자 권한으로 실행**한 뒤, 복사한 명령어를 붙여넣고 `Enter`를 누릅니다.
+
+> [!NOTE]
+> 스크립트는 사용자의 PC에서 PowerShell에 직접 붙여넣기 전까지 아무것도 실행하지 않습니다.
+
+---
+
+## 🛠️ 기술 스택
+
+| 영역 | 기술 |
+| :--- | :--- |
+| **Frontend** | React, Vite |
+| **Styling** | Tailwind CSS v4, Pretendard |
+| **Deployment** | Vercel (GitHub 자동 배포) |
+
+---
+
+## 💻 로컬 실행 방법
 
 ```bash
 git clone [https://github.com/f1wr/win-settings.git](https://github.com/f1wr/win-settings.git)
 cd win-settings
 npm install
 npm run dev
+```
+
+---
+
+## 📮 앱 추가 요청 및 기여
+
+원하는 프로그램이 목록에 없거나 수정이 필요한 경우 [**GitHub Issues**](https://github.com/f1wr/win-settings/issues)에 남겨주세요.
