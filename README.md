@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/icon.svg" alt="How to Setting my Windows" width="84" height="84" />
+  <img src="./public/icons.svg" alt="How to Setting my Windows" width="84" height="84" />
   <h1>How to Setting my Windows</h1>
   <p>
     윈도우 10/11 포맷 및 초기 세팅 시 필요한 프로그램 설치와 시스템 최적화 트윅을<br />
