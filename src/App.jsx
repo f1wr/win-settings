@@ -1472,7 +1472,8 @@ const PRESETS = [
       'google-chrome',
       'powertoys',
       'everything',
-      'nanazip',
+      'bandizip',
+      'notepadpp'
       'discord',
       'vscode',
       'git',
@@ -1508,7 +1509,6 @@ const PRESETS = [
       'slack',
       'notion',
       'notepadpp',
-      'sumatrapdf',
       'ezpdf',
       'tablecloth'
     ],
