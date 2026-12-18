@@ -14,7 +14,7 @@ const CONFIG = {
 };
 
 // ============================================================================
-// 2. 정적 데이터 정의 (10개 카테고리 · 83개 앱 · 17개 윈도우 초기 설정)
+// 2. 정적 데이터 정의 (10개 카테고리 · 84개 앱 · 18개 윈도우 초기 설정)
 // ============================================================================
 const CATEGORIES = [
   {
@@ -135,6 +135,8 @@ const RAW_APPS = [
     wingetId: 'Zen-Team.Zen-Browser',
     url: 'https://zen-browser.app/',
     icons: [
+      'https://raw.githubusercontent.com/zen-browser/desktop/dev/docs/assets/zen-light.svg',
+      'https://cdn.jsdelivr.net/gh/zen-browser/desktop@dev/docs/assets/zen-light.svg',
       'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/zen-browser.svg',
       'https://cdn.simpleicons.org/zenbrowser'
     ],
@@ -168,8 +170,8 @@ const RAW_APPS = [
     wingetId: 'File-New-Project.EarTrumpet',
     url: 'https://eartrumpet.app/',
     icons: [
+      'https://store-images.s-microsoft.com/image/apps.13971.13510798887629242.fde3f4b7-ddb2-475b-aabf-ff422a1a22df.86674486-8391-4455-ad54-d68010ac95a0?h=307',
       'https://raw.githubusercontent.com/File-New-Project/EarTrumpet/master/EarTrumpet.Package/Assets/Square150x150Logo.scale-100.png',
-      'https://raw.githubusercontent.com/File-New-Project/EarTrumpet/master/EarTrumpet.Package/Assets/StoreLogo.scale-100.png',
       'https://cdn.jsdelivr.net/gh/File-New-Project/EarTrumpet@master/EarTrumpet.Package/Assets/Square150x150Logo.scale-100.png'
     ],
     glyph: 'speaker',
@@ -235,10 +237,12 @@ const RAW_APPS = [
     id: 'hitomi-downloader',
     category: 'utilities',
     name: 'Hitomi Downloader',
-    type: 'winget',
-    wingetId: 'KurtBestor.HitomiDownloader',
-    url: 'https://github.com/KurtBestor/Hitomi-Downloader/releases/latest',
-    icons: ['https://cdn.simpleicons.org/github/181717'],
+    type: 'direct',
+    url: 'https://gitflic.ru/project/kurtbestor/hitomi-downloader/release',
+    icons: [
+      'https://www.google.com/s2/favicons?domain=gitflic.ru&sz=128',
+      'https://cdn.simpleicons.org/github/181717'
+    ],
     glyph: 'download',
     color: '#EC4899',
     description: '이미지·영상 고속 일괄 다운로더'
@@ -274,7 +278,11 @@ const RAW_APPS = [
     type: 'winget',
     wingetId: 'MartiCliment.UniGetUI',
     url: 'https://www.marticliment.com/unigetui/',
-    icons: ['https://www.google.com/s2/favicons?domain=marticliment.com&sz=128'],
+    icons: [
+      'https://raw.githubusercontent.com/Devolutions/UniGetUI/main/media/icon.png',
+      'https://cdn.jsdelivr.net/gh/Devolutions/UniGetUI@main/media/icon.png',
+      'https://www.google.com/s2/favicons?domain=marticliment.com&sz=128'
+    ],
     glyph: 'package',
     color: '#0D9488',
     description: 'winget 패키지 통합 관리 GUI'
@@ -906,7 +914,7 @@ const RAW_APPS = [
     type: 'winget',
     wingetId: 'Parsec.Parsec',
     url: 'https://parsec.app/',
-    icons: ['https://cdn.simpleicons.org/parsec'],
+    icons: ['https://avatars.githubusercontent.com/u/22990620?s=200&v=4'],
     glyph: 'signal',
     color: '#E11D48',
     description: '60fps 초저지연 원격 제어·게이밍'
@@ -962,8 +970,9 @@ const RAW_APPS = [
     type: 'direct',
     url: 'https://support.logi.com/hc/en-sg/articles/360059641133-Onboard-Memory-Manager',
     icons: [
-      'https://cdn.simpleicons.org/logitechg',
-      'https://cdn.simpleicons.org/logitech'
+      'https://cdn.simpleicons.org/logitechg/00B8FC',
+      'https://api.iconify.design/simple-icons/logitechg.svg?color=%2300b8fc',
+      'https://cdn.simpleicons.org/logitechg'
     ],
     glyph: 'chip',
     color: '#00B8FC',
@@ -1019,11 +1028,15 @@ const RAW_APPS = [
   {
     id: 'logitech-ghub',
     category: 'hardware',
-    name: 'Logitech G Hub',
+    name: 'Logitech G HUB',
     type: 'winget',
     wingetId: 'Logitech.GHUB',
     url: 'https://www.logitechg.com/ko-kr/innovation/g-hub.html',
-    icons: ['https://cdn.simpleicons.org/logitechg'],
+    icons: [
+      'https://cdn.simpleicons.org/logitechg/00B8FC',
+      'https://api.iconify.design/simple-icons/logitechg.svg?color=%2300b8fc',
+      'https://cdn.simpleicons.org/logitechg'
+    ],
     glyph: 'gamepad',
     color: '#0096D6',
     description: '로지텍 G 주변기기 통합 제어'
@@ -1065,7 +1078,22 @@ const RAW_APPS = [
     description: '초고속 디스크 용량 트리맵 분석'
   },
 
-  // 9. 개발 도구 · 터미널 (7)
+  // 9. 개발 도구 · 터미널 (8)
+  {
+    id: 'cursor',
+    category: 'dev',
+    name: 'Cursor',
+    type: 'winget',
+    wingetId: 'Anysphere.Cursor',
+    url: 'https://www.cursor.com/',
+    icons: [
+      'https://cdn.simpleicons.org/cursor/18181B',
+      'https://www.google.com/s2/favicons?domain=cursor.com&sz=128'
+    ],
+    glyph: 'terminal',
+    color: '#18181B',
+    description: 'AI 기반 차세대 코드 에디터'
+  },
   {
     id: 'antigravity',
     category: 'dev',
@@ -1074,8 +1102,9 @@ const RAW_APPS = [
     wingetId: 'Google.Antigravity',
     url: 'https://antigravity.google/',
     icons: [
-      'https://api.iconify.design/logos/google-icon.svg',
-      'https://cdn.simpleicons.org/google'
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-antigravity.svg',
+      'https://www.google.com/s2/favicons?domain=antigravity.google&sz=128',
+      'https://api.iconify.design/logos/google-icon.svg'
     ],
     glyph: 'sparkle',
     color: '#4285F4',
@@ -1142,6 +1171,7 @@ const RAW_APPS = [
     id: 'vscode',
     category: 'dev',
     name: 'Visual Studio Code',
+    recommended: true,
     type: 'winget',
     wingetId: 'Microsoft.VisualStudioCode',
     url: 'https://code.visualstudio.com/',
@@ -1204,6 +1234,8 @@ const RAW_APPS = [
     type: 'direct',
     url: 'https://gemini.google.com',
     icons: [
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/google-gemini.svg',
+      'https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/google-gemini.png',
       'https://api.iconify.design/logos/google-gemini.svg',
       'https://cdn.simpleicons.org/googlegemini'
     ],
@@ -1279,6 +1311,16 @@ const RAW_TWEAKS = [
     commands: [
       'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer" /v ShowRecent /t REG_DWORD /d 0 /f',
       'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer" /v ShowFrequent /t REG_DWORD /d 0 /f'
+    ]
+  },
+  {
+    id: 'classicContextMenu',
+    title: 'Windows 10 방식 우클릭 메뉴(클래식 컨텍스트 메뉴) 적용',
+    description: 'Windows 11 우클릭 메뉴를 기존 Windows 10 전체 메뉴로 변경합니다. (구버전 및 최신 빌드 CLSID 2종 동시 적용)',
+    explorerRestart: true,
+    commands: [
+      'reg add "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32" /ve /f',
+      'reg add "HKCU\\Software\\Classes\\CLSID\\{51668040-5e31-4023-bbe3-149163bd80f1}\\InprocServer32" /ve /f'
     ]
   },
   {
@@ -1427,6 +1469,7 @@ const PRESETS = [
       'hiddenFiles',
       'thisPC',
       'disableQuickAccessRecent',
+      'classicContextMenu',
       'taskbarLeft',
       'hideWidgets',
       'hideSearch',
@@ -1455,6 +1498,7 @@ const PRESETS = [
     ],
     tweaks: [
       'fileExt',
+      'classicContextMenu',
       'disableGameDvr',
       'mouseAccelOff',
       'keyboardFast',
@@ -1490,6 +1534,7 @@ const PRESETS = [
       'hiddenFiles',
       'thisPC',
       'disableQuickAccessRecent',
+      'classicContextMenu',
       'taskbarLeft',
       'taskbarDateDay',
       'keyboardFast',
@@ -1516,6 +1561,7 @@ const PRESETS = [
       'fileExt',
       'thisPC',
       'disableQuickAccessRecent',
+      'classicContextMenu',
       'taskbarLeft',
       'hideWidgets',
       'taskbarDateDay',
@@ -1525,7 +1571,112 @@ const PRESETS = [
 ];
 
 // ============================================================================
-// 3. 모듈 로드 시 1회 사전 연산 (O(1) 조회 · 사전 정렬 · 검색 키 캐싱)
+// 3. Windows Install Guide 정적 데이터
+// ============================================================================
+const INSTALL_METHODS = [
+  {
+    id: 'rufus',
+    tabLabel: 'Rufus',
+    title: 'Rufus',
+    badge: '가장 추천 · 제한 우회',
+    summary:
+      'Windows 11 ISO를 이용해 TPM 2.0·RAM·온라인 계정 요구·BitLocker 자동 암호화 등을 해제한 맞춤형 설치 USB를 제작합니다.',
+    links: [
+      { label: 'Rufus 공식 다운로드', url: 'https://rufus.ie/ko/' },
+      { label: 'Windows 11 ISO 다운로드', url: 'https://www.microsoft.com/software-download/windows11' }
+    ],
+    steps: [
+      'Microsoft 공식 페이지에서 Windows 11 디스크 이미지(ISO) 파일을 다운로드합니다.',
+      '8GB 이상의 빈 USB를 연결하고 Rufus를 실행한 뒤 ISO 파일을 선택합니다. 파티션 방식은 GPT, 대상 시스템은 UEFI (비 CSM)로 설정합니다.',
+      '[시작]을 클릭하면 나타나는 Windows 사용자 환경 설정 팝업에서 TPM 2.0·RAM 제한 제거, 온라인 Microsoft 계정 요구 제거, BitLocker 자동 장치 암호화 비활성화 등 원하는 옵션을 체크합니다.',
+      '제작 완료 후 재부팅하여 아래 BIOS 부트 메뉴로 USB를 선택해 클린 설치를 진행합니다.'
+    ]
+  },
+  {
+    id: 'ventoy',
+    tabLabel: 'Ventoy',
+    title: 'Ventoy',
+    badge: '멀티 부팅 · ISO 복사 방식',
+    summary:
+      'USB를 매번 포맷할 필요 없이 Ventoy 파티션에 여러 OS의 ISO 파일을 그대로 복사해 두고 부팅 시 선택해 설치할 수 있습니다.',
+    links: [
+      { label: 'Ventoy 공식 다운로드', url: 'https://www.ventoy.net/en/download.html' },
+      { label: 'Secure Boot 공식 문서', url: 'https://www.ventoy.net/en/doc_secure.html' }
+    ],
+    steps: [
+      'Ventoy2Disk.exe를 실행하고 상단 메뉴에서 Option > Secure Boot Support 체크 여부(v1.0.76 이상 기본 활성)와 Partition Style > GPT를 확인한 뒤 Install을 클릭합니다.',
+      '설치가 끝나면 탐색기에 생성된 Ventoy 파티션에 Windows 11 ISO 파일을 그대로 복사합니다. (Linux 등 다른 ISO도 함께 넣어둘 수 있습니다.)',
+      'USB로 부팅한 뒤 Ventoy 메뉴에서 원하는 Windows ISO를 선택해 설치를 진행합니다.'
+    ],
+    hasSecureBootGuide: true
+  },
+  {
+    id: 'microsoft',
+    tabLabel: 'Microsoft 공식 도구',
+    title: 'Microsoft 공식 도구 (Media Creation Tool)',
+    badge: '순정 권장 · 별도 프로그램 불필요',
+    summary:
+      '별도의 서드파티 프로그램 없이 Microsoft 공식 유틸리티만으로 가장 안전하게 순정 Windows 11 설치 USB를 만듭니다.',
+    links: [
+      { label: 'Microsoft 공식 다운로드', url: 'https://www.microsoft.com/software-download/windows11' }
+    ],
+    steps: [
+      'Microsoft 공식 페이지에서 Windows 11 설치 미디어 만들기(MediaCreationTool)를 다운로드하여 실행합니다.',
+      '사용권 계약에 동의한 뒤 언어(한국어)와 에디션(Windows 11)이 올바르게 선택되었는지 확인합니다.',
+      '사용할 미디어에서 [USB 플래시 드라이브]를 선택하고 8GB 이상의 빈 USB 드라이브를 지정합니다.',
+      '자동 다운로드 및 설치 USB 제작이 완료되면 재부팅하여 BIOS 부트 메뉴로 클린 설치를 진행합니다.'
+    ]
+  }
+];
+
+const VENTOY_MOK_STEPS = [
+  '첫 부팅 시 파란색 Verification failed 창에서 Enter → Press any key to perform MOK management 화면에서 아무 키나 입력합니다.',
+  'Enroll key from disk → VTOYEFI 파티션을 선택합니다.',
+  'ENROLL_THIS_KEY_IN_MOKMANAGER.cer 파일을 선택합니다.',
+  'Continue → Yes → Reboot을 선택합니다. (PC당 최초 1회만 진행하면 이후 Secure Boot를 끄지 않고 바로 부팅 가능합니다.)',
+  '참고 팁: 일부 ThinkPad·Dell·Surface 등에서는 BIOS에서 Allow Microsoft 3rd-Party UEFI CA 옵션 활성화가 필요할 수 있습니다.'
+];
+
+const SETUP_COMMANDS = [
+  { label: 'OOBE 네트워크 우회 (인터넷 없이 로컬 계정 생성)', cmd: 'oobe\\bypassnro' },
+  { label: '로컬 계정 화면 즉시 호출 (최신 24H2+ 빌드용)', cmd: 'start ms-cxh:localonly' },
+  { label: 'Windows 버전 및 빌드 확인', cmd: 'winver' },
+  { label: '최대 절전 모드 끄기 (C드라이브 용량 확보)', cmd: 'powercfg -h off' }
+];
+
+const BIOS_SHORTCUTS = [
+  { vendor: 'ASUS', bios: 'F2 / Del', bootMenu: 'F8' },
+  { vendor: 'MSI', bios: 'Del', bootMenu: 'F11' },
+  { vendor: 'GIGABYTE', bios: 'Del', bootMenu: 'F12' },
+  { vendor: 'ASRock', bios: 'F2 / Del', bootMenu: 'F11' },
+  { vendor: '삼성 (Samsung)', bios: 'F2', bootMenu: 'F10' },
+  { vendor: 'LG (그램 등)', bios: 'F2', bootMenu: 'F10' },
+  { vendor: 'Lenovo', bios: 'F1 / F2', bootMenu: 'F12' },
+  { vendor: 'HP', bios: 'F10 / Esc', bootMenu: 'F9' },
+  { vendor: 'Dell', bios: 'F2', bootMenu: 'F12' }
+];
+
+const INSTALL_FAQS = [
+  {
+    q: '부팅 메뉴에서 설치 USB가 보이지 않아요.',
+    a: 'USB가 PC 뒷면 메인보드 직결 포트에 꽂혀 있는지 확인하세요. BIOS에서 Fast Boot(빠른 부팅)를 끄거나, UEFI 부팅 옵션이 활성화되어 있는지 점검한 뒤 다른 USB 포트로 다시 시도해 보세요.'
+  },
+  {
+    q: '"이 디스크에 Windows를 설치할 수 없습니다 (GPT/MBR 오류)"가 뜹니다.',
+    a: '해당 드라이브에 중요한 데이터가 없다면 설치 화면에서 Shift + F10을 열고 diskpart → list disk → select disk [번호] → clean → convert gpt 순서로 입력하면 해결됩니다. (clean 실행 시 해당 디스크 전체가 초기화되니 번호를 꼭 확인하세요.)'
+  },
+  {
+    q: 'oobe\\bypassnro 명령어가 먹히지 않는 최신 빌드예요.',
+    a: '최신 Windows 11 빌드에서는 bypassnro 스크립트가 제거된 경우가 있습니다. Shift + F10으로 연 명령 프롬프트에서 start ms-cxh:localonly를 입력하면 로컬 계정 생성 창이 바로 열립니다.'
+  },
+  {
+    q: '설치 직후 인터넷(Wi-Fi/유선랜)이 안 잡혀요.',
+    a: '설치 전 USB에 담아둔 메인보드 제조사 랜카드 드라이버를 먼저 설치하세요. 스마트폰을 USB 테더링으로 PC에 연결해 Windows 업데이트로 드라이버를 받는 방법도 매우 빠릅니다.'
+  }
+];
+
+// ============================================================================
+// 4. 모듈 로드 시 1회 사전 연산 (O(1) 조회 · 사전 정렬 · 검색 키 캐싱)
 // ============================================================================
 const KO_COLLATOR = new Intl.Collator('ko-KR', { sensitivity: 'base', numeric: true });
 const EN_COLLATOR = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
@@ -1573,7 +1724,7 @@ const PRE_SORTED_CATEGORIES = CATEGORIES.map((cat) => ({
 }));
 
 // ============================================================================
-// 4. 순수 인라인 SVG 아이콘 & 벡터 폴백 글리프
+// 5. 순수 인라인 SVG 아이콘 & 벡터 폴백 글리프
 // ============================================================================
 const IconTerminal = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
@@ -1679,7 +1830,29 @@ const IconKey = ({ className }) => (
   </svg>
 );
 
-// 커스텀 벡터 SVG 폴백 글리프 (이미지 로드 실패 시에도 깨지지 않는 깔끔한 벡터 아이콘)
+const IconChevronDown = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+const IconArrowRight = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14" />
+    <path d="m12 5 7 7-7 7" />
+  </svg>
+);
+
+const IconZoomIn = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    <line x1="11" y1="8" x2="11" y2="14" />
+    <line x1="8" y1="11" x2="14" y2="11" />
+  </svg>
+);
+
+// 커스텀 벡터 SVG 폴백 글리프
 function FallbackGlyph({ glyph, color, className }) {
   const strokeProps = {
     className,
@@ -1869,7 +2042,7 @@ function FallbackGlyph({ glyph, color, className }) {
 }
 
 // ============================================================================
-// 5. Memoized AppIcon, AppCard, TweakCard 컴포넌트
+// 6. Memoized AppIcon, AppCard, TweakCard 컴포넌트
 // ============================================================================
 const AppIcon = memo(function AppIcon({ app, size = 'md' }) {
   const [iconIndex, setIconIndex] = useState(0);
@@ -2077,7 +2250,492 @@ const TweakCard = memo(function TweakCard({ tweak, isSelected, darkMode, onToggl
 });
 
 // ============================================================================
-// 6. 유틸리티 헬퍼
+// 7. Windows Install Guide 페이지 컴포넌트
+// ============================================================================
+function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) {
+  const [activeMethod, setActiveMethod] = useState('all'); // 'all' | 'rufus' | 'ventoy' | 'microsoft'
+  const [gifError, setGifError] = useState(false);
+  const [showGifModal, setShowGifModal] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
+
+  useEffect(() => {
+    if (!showGifModal) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowGifModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showGifModal]);
+
+  const visibleMethods = useMemo(() => {
+    if (activeMethod === 'all') return INSTALL_METHODS;
+    return INSTALL_METHODS.filter((m) => m.id === activeMethod);
+  }, [activeMethod]);
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
+      {/* Guide Hero */}
+      <section className="text-center">
+        <span
+          className={
+            darkMode
+              ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1 text-xs font-semibold text-[#0071e3] ring-1 ring-zinc-800'
+              : 'inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-[#0071e3]'
+          }
+        >
+          Windows 10 / 11 Clean Install
+        </span>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
+          Windows Install Guide
+        </h1>
+        <p
+          className={
+            darkMode
+              ? 'mx-auto mt-4 max-w-2xl text-sm text-zinc-400 sm:text-base'
+              : 'mx-auto mt-4 max-w-2xl text-sm text-zinc-500 sm:text-base'
+          }
+        >
+          설치 USB 제작 방식 3가지(Rufus · Ventoy · Microsoft 공식 도구)부터
+          <br className="hidden sm:inline" /> BIOS 부팅 및 초기 세팅까지 한눈에 확인하세요.
+        </p>
+
+        {/* Segmented Method Filter Bar */}
+        <div className="mt-8 flex justify-center">
+          <div
+            className={
+              darkMode
+                ? 'inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-zinc-900 p-1 ring-1 ring-zinc-800'
+                : 'inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#f5f5f7] p-1'
+            }
+          >
+            {[
+              { id: 'all', label: '전체' },
+              { id: 'rufus', label: 'Rufus' },
+              { id: 'ventoy', label: 'Ventoy' },
+              { id: 'microsoft', label: 'Microsoft 공식 도구' }
+            ].map((tab) => {
+              const isActive = activeMethod === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveMethod(tab.id)}
+                  className={
+                    isActive
+                      ? darkMode
+                        ? 'rounded-full bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-[13px]'
+                        : 'rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#1d1d1f] shadow-sm transition sm:text-[13px]'
+                      : darkMode
+                      ? 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-zinc-200 sm:text-[13px]'
+                      : 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900 sm:text-[13px]'
+                  }
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Structured Install Method Parts */}
+      <div className="mt-10 space-y-6">
+        {visibleMethods.map((method, index) => (
+          <section
+            key={method.id}
+            className={
+              darkMode
+                ? 'rounded-3xl bg-zinc-900 p-6 ring-1 ring-zinc-800/80 sm:p-7'
+                : 'rounded-3xl bg-[#f5f5f7] p-6 sm:p-7'
+            }
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0071e3] text-xs font-bold text-white">
+                    {activeMethod === 'all' ? index + 1 : INSTALL_METHODS.findIndex((m) => m.id === method.id) + 1}
+                  </span>
+                  <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{method.title}</h2>
+                  <span
+                    className={
+                      darkMode
+                        ? 'rounded-full bg-zinc-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#0071e3]'
+                        : 'rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0071e3] shadow-2xs'
+                    }
+                  >
+                    {method.badge}
+                  </span>
+                </div>
+                <p
+                  className={
+                    darkMode
+                      ? 'mt-2 text-xs leading-relaxed text-zinc-400 sm:text-sm'
+                      : 'mt-2 text-xs leading-relaxed text-zinc-500 sm:text-sm'
+                  }
+                >
+                  {method.summary}
+                </p>
+              </div>
+            </div>
+
+            {/* External Download Links */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {method.links.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    darkMode
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-3.5 py-1.5 text-xs font-semibold text-zinc-100 transition hover:bg-zinc-700'
+                      : 'inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-800 shadow-2xs transition hover:bg-zinc-100'
+                  }
+                >
+                  <span>{link.label}</span>
+                  <IconExternal className="h-3.5 w-3.5 text-zinc-400" />
+                </a>
+              ))}
+            </div>
+
+            {/* Numbered Steps */}
+            <ol
+              className={
+                darkMode
+                  ? 'mt-5 space-y-2.5 text-xs leading-relaxed text-zinc-300 sm:text-sm'
+                  : 'mt-5 space-y-2.5 text-xs leading-relaxed text-zinc-700 sm:text-sm'
+              }
+            >
+              {method.steps.map((stepText, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span
+                    className={
+                      darkMode
+                        ? 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-bold text-zinc-300'
+                        : 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-bold text-zinc-700 shadow-2xs'
+                    }
+                  >
+                    {idx + 1}
+                  </span>
+                  <span>{stepText}</span>
+                </li>
+              ))}
+            </ol>
+
+            {/* Ventoy Secure Boot Key Enroll Highlighted Sub-Box + Official GIF */}
+            {method.hasSecureBootGuide && (
+              <div
+                className={
+                  darkMode
+                    ? 'mt-6 rounded-2xl border border-[#0071e3]/30 bg-zinc-950/70 p-5'
+                    : 'mt-6 rounded-2xl border border-[#0071e3]/25 bg-white p-5 shadow-2xs'
+                }
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <IconShield className="h-4 w-4 text-[#0071e3]" />
+                    <h3 className="text-sm font-bold tracking-tight sm:text-[15px]">
+                      Secure Boot 환경 최초 1회 Key Enroll 방법
+                    </h3>
+                  </div>
+                  <a
+                    href="https://www.ventoy.net/en/doc_secure.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071e3] hover:underline"
+                  >
+                    <span>Ventoy 공식 문서 보기</span>
+                    <IconExternal className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start">
+                  {/* Dark-framed Official GIF Container */}
+                  <div className="overflow-hidden rounded-xl bg-[#111113] p-2.5 ring-1 ring-white/10">
+                    {!gifError ? (
+                      <img
+                        src="https://www.ventoy.net/static/img/secure_key.gif"
+                        alt="Ventoy Secure Boot Key Enroll (MOK Manager) 가이드"
+                        loading="lazy"
+                        onError={() => setGifError(true)}
+                        onClick={() => setShowGifModal(true)}
+                        className="h-auto w-full cursor-zoom-in rounded-lg object-contain transition hover:opacity-90"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-xs text-zinc-400">
+                        <p>GIF 이미지를 불러오지 못했습니다.</p>
+                        <a
+                          href="https://www.ventoy.net/en/doc_secure.html"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white hover:bg-white/20"
+                        >
+                          <span>공식 문서에서 직접 확인하기</span>
+                          <IconExternal className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                    )}
+                    <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
+                      <p className="text-[11px] text-zinc-400">
+                        Ventoy 공식 MOK Manager Key Enroll 진행 화면
+                      </p>
+                      {!gifError && (
+                        <button
+                          type="button"
+                          onClick={() => setShowGifModal(true)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 transition hover:bg-white/20 hover:text-white"
+                        >
+                          <IconZoomIn className="h-3 w-3" />
+                          <span>크게 보기</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Numbered MOK Manager Steps */}
+                  <ol
+                    className={
+                      darkMode
+                        ? 'space-y-2.5 text-xs leading-relaxed text-zinc-300'
+                        : 'space-y-2.5 text-xs leading-relaxed text-zinc-700'
+                    }
+                  >
+                    {VENTOY_MOK_STEPS.map((mokStep, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0071e3]/15 text-[10px] font-bold text-[#0071e3]">
+                          {idx + 1}
+                        </span>
+                        <span>{mokStep}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      {/* Manufacturer BIOS / Boot Menu Shortcut Table */}
+      <section className="mt-14">
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">제조사별 BIOS · 부팅 메뉴 단축키</h2>
+        <p
+          className={
+            darkMode ? 'mt-1 text-xs text-zinc-400 sm:text-sm' : 'mt-1 text-xs text-zinc-500 sm:text-sm'
+          }
+        >
+          PC 전원을 켠 직후 제조사 로고가 나올 때 아래 키를 연타해 USB 부팅 메뉴로 진입하세요.
+        </p>
+
+        <div className="mt-4 overflow-x-auto">
+          <div
+            className={
+              darkMode
+                ? 'overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900'
+                : 'overflow-hidden rounded-2xl border border-zinc-200/80 bg-white'
+            }
+          >
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead
+                className={
+                  darkMode
+                    ? 'border-b border-zinc-800 bg-zinc-950/60 text-zinc-400'
+                    : 'border-b border-zinc-200 bg-[#f5f5f7] text-zinc-500'
+                }
+              >
+                <tr>
+                  <th className="px-4 py-3 font-semibold">제조사</th>
+                  <th className="px-4 py-3 font-semibold">BIOS 진입</th>
+                  <th className="px-4 py-3 font-semibold">부팅 메뉴 (Boot Menu)</th>
+                </tr>
+              </thead>
+              <tbody className={darkMode ? 'divide-y divide-zinc-800/80' : 'divide-y divide-zinc-100'}>
+                {BIOS_SHORTCUTS.map((row) => (
+                  <tr key={row.vendor}>
+                    <td className="px-4 py-3 font-medium">{row.vendor}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-zinc-500">{row.bios}</td>
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#0071e3]">
+                      {row.bootMenu}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Useful Windows Setup Commands Quick-Copy Cards */}
+      <section className="mt-14">
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">설치 시 유용한 명령어</h2>
+        <p
+          className={
+            darkMode ? 'mt-1 text-xs text-zinc-400 sm:text-sm' : 'mt-1 text-xs text-zinc-500 sm:text-sm'
+          }
+        >
+          초기 설정(OOBE) 화면에서 <span className="font-mono font-semibold">Shift + F10</span>을 누르거나 설치 후 터미널에서 바로 사용할 수 있습니다.
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          {SETUP_COMMANDS.map((c) => (
+            <div
+              key={c.cmd}
+              className="flex items-center justify-between gap-3 rounded-2xl bg-[#111113] px-4 py-3.5 text-xs ring-1 ring-white/10"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] text-zinc-400">{c.label}</p>
+                <code className="mt-1 block truncate font-mono text-emerald-400">{c.cmd}</code>
+              </div>
+              <button
+                type="button"
+                onClick={() => onCopyText(c.cmd, `'${c.cmd}' 명령어가 복사되었습니다.`)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+              >
+                <IconCopy className="h-3.5 w-3.5" />
+                <span>복사</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Troubleshooting / FAQ Accordion */}
+      <section className="mt-14">
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">자주 묻는 문제 해결 (FAQ)</h2>
+        <p
+          className={
+            darkMode ? 'mt-1 text-xs text-zinc-400 sm:text-sm' : 'mt-1 text-xs text-zinc-500 sm:text-sm'
+          }
+        >
+          클린 설치 과정에서 가장 자주 마주치는 오류와 해결 방법입니다.
+        </p>
+
+        <div className="mt-4 space-y-2.5">
+          {INSTALL_FAQS.map((faq, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div
+                key={faq.q}
+                className={
+                  darkMode
+                    ? 'overflow-hidden rounded-2xl bg-zinc-900'
+                    : 'overflow-hidden rounded-2xl bg-[#f5f5f7]'
+                }
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold"
+                >
+                  <span>{faq.q}</span>
+                  <IconChevronDown
+                    className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div
+                    className={
+                      darkMode
+                        ? 'border-t border-zinc-800 px-5 pt-3 pb-4 text-xs leading-relaxed text-zinc-400 sm:text-sm'
+                        : 'border-t border-zinc-200/70 px-5 pt-3 pb-4 text-xs leading-relaxed text-zinc-600 sm:text-sm'
+                    }
+                  >
+                    {faq.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section
+        className={
+          darkMode
+            ? 'mt-14 rounded-3xl bg-zinc-900 p-7 text-center ring-1 ring-zinc-800'
+            : 'mt-14 rounded-3xl bg-[#f5f5f7] p-7 text-center'
+        }
+      >
+        <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+          윈도우 설치를 마치셨나요?
+        </h2>
+        <p className={darkMode ? 'mt-1.5 text-xs text-zinc-400 sm:text-sm' : 'mt-1.5 text-xs text-zinc-500 sm:text-sm'}>
+          필수 프로그램 설치와 번거로운 초기 설정을 PowerShell 한 줄로 끝내보세요.
+        </p>
+        <button
+          type="button"
+          onClick={onGoToSetup}
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0077ed] sm:text-sm"
+        >
+          <span>세팅 도구로 이동하여 필수 앱 설치하기</span>
+          <IconArrowRight className="h-4 w-4" />
+        </button>
+      </section>
+
+      {/* Guide Footer */}
+      <footer
+        className={
+          darkMode
+            ? 'mt-14 border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-500'
+            : 'mt-14 border-t border-zinc-200/80 pt-8 pb-4 text-xs text-zinc-400'
+        }
+      >
+        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <p className="font-medium">{CONFIG.siteName}</p>
+          <a
+            href={CONFIG.issueRequestUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-[#0071e3]"
+          >
+            가이드 수정 / 앱 추가 요청 (GitHub Issues)
+          </a>
+        </div>
+      </footer>
+
+      {/* GIF Lightbox Modal */}
+      {showGifModal && (
+        <div
+          onClick={() => setShowGifModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111113] p-4 shadow-2xl sm:p-5"
+          >
+            <div className="mb-3 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2">
+                <IconShield className="h-4 w-4 text-[#0071e3]" />
+                <h3 className="text-sm font-bold text-white">
+                  Ventoy Secure Boot Key Enroll (MOK Manager) 가이드
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGifModal(false)}
+                aria-label="확대 보기 닫기"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-zinc-300 transition hover:bg-white/20 hover:text-white"
+              >
+                <IconX className="h-4 w-4" />
+              </button>
+            </div>
+            <img
+              src="https://www.ventoy.net/static/img/secure_key.gif"
+              alt="Ventoy Secure Boot Key Enroll (MOK Manager) 가이드 확대 보기"
+              className="max-h-[85vh] w-auto max-w-full rounded-xl object-contain"
+            />
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+// ============================================================================
+// 8. 유틸리티 헬퍼
 // ============================================================================
 async function copyToClipboard(text) {
   try {
@@ -2145,12 +2803,15 @@ function getInitialSelection() {
 }
 
 // ============================================================================
-// 7. 메인 애플리케이션
+// 9. 메인 애플리케이션
 // ============================================================================
 export default function App() {
   const initial = useMemo(() => getInitialSelection(), []);
 
   const [darkMode, setDarkMode] = useState(getInitialDarkMode);
+  const [activePage, setActivePage] = useState('setup'); // 'setup' | 'guide'
+  const [activeCategory, setActiveCategory] = useState('all'); // 'all' | categoryId | 'tweaks'
+
   const [selectedApps, setSelectedApps] = useState(initial.apps);
   const [selectedTweaks, setSelectedTweaks] = useState(initial.tweaks);
   const [activePreset, setActivePreset] = useState(initial.preset);
@@ -2169,6 +2830,19 @@ export default function App() {
     setToast(message);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToast(null), 2200);
+  }, []);
+
+  const handleCopyText = useCallback(
+    async (text, successMsg = '클립보드에 복사되었습니다.') => {
+      const ok = await copyToClipboard(text);
+      if (ok) triggerToast(successMsg);
+    },
+    [triggerToast]
+  );
+
+  const switchPage = useCallback((page) => {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   useEffect(() => {
@@ -2209,10 +2883,11 @@ export default function App() {
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        if (activePage !== 'setup') setActivePage('setup');
+        setTimeout(() => searchInputRef.current?.focus(), 0);
         return;
       }
-      if (e.key === '/' && !isInput) {
+      if (e.key === '/' && !isInput && activePage === 'setup') {
         e.preventDefault();
         searchInputRef.current?.focus();
         return;
@@ -2228,7 +2903,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showActivationModal, showScriptModal]);
+  }, [showActivationModal, showScriptModal, activePage]);
 
   const toggleApp = useCallback((id) => {
     setActivePreset(null);
@@ -2571,18 +3246,28 @@ export default function App() {
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  // 카테고리 필터 + 검색어 동시 적용
   const filteredCategories = useMemo(() => {
-    if (!normalizedQuery) return PRE_SORTED_CATEGORIES;
-    return PRE_SORTED_CATEGORIES.map((cat) => ({
-      ...cat,
-      apps: cat.apps.filter((app) => app._searchKey.includes(normalizedQuery))
-    })).filter((cat) => cat.apps.length > 0);
-  }, [normalizedQuery]);
+    if (activeCategory === 'tweaks') return [];
+    const base =
+      activeCategory === 'all'
+        ? PRE_SORTED_CATEGORIES
+        : PRE_SORTED_CATEGORIES.filter((cat) => cat.id === activeCategory);
+
+    if (!normalizedQuery) return base;
+    return base
+      .map((cat) => ({
+        ...cat,
+        apps: cat.apps.filter((app) => app._searchKey.includes(normalizedQuery))
+      }))
+      .filter((cat) => cat.apps.length > 0);
+  }, [activeCategory, normalizedQuery]);
 
   const filteredTweaks = useMemo(() => {
+    if (activeCategory !== 'all' && activeCategory !== 'tweaks') return [];
     if (!normalizedQuery) return TWEAKS;
     return TWEAKS.filter((tweak) => tweak._searchKey.includes(normalizedQuery));
-  }, [normalizedQuery]);
+  }, [activeCategory, normalizedQuery]);
 
   const activePresetObj = PRESETS.find((p) => p.id === activePreset) || null;
 
@@ -2594,7 +3279,7 @@ export default function App() {
           : 'min-h-screen bg-white pb-28 text-[#1d1d1f] antialiased transition-colors'
       }
     >
-      {/* 1. MINIMAL TOP NAVIGATION BAR (앱 목록 / 초기 선택 ONLY) */}
+      {/* 1. MINIMAL TOP NAVIGATION BAR (세팅 도구 / 설치 가이드) */}
       <header
         className={
           darkMode
@@ -2608,7 +3293,7 @@ export default function App() {
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              switchPage('setup');
             }}
             className="flex shrink-0 items-center gap-2.5 justify-self-start"
           >
@@ -2620,69 +3305,86 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center: ONLY TWO Links — 앱 목록 / 초기 선택 */}
-          <nav className="hidden items-center justify-center gap-6 justify-self-center text-[13px] font-medium md:flex">
+          {/* Center: 2-Page Navigation — 세팅 도구 / 설치 가이드 */}
+          <nav
+            aria-label="페이지 전환"
+            className={
+              darkMode
+                ? 'hidden items-center gap-1 justify-self-center rounded-full bg-zinc-900 p-1 ring-1 ring-zinc-800 md:flex'
+                : 'hidden items-center gap-1 justify-self-center rounded-full bg-[#f5f5f7] p-1 md:flex'
+            }
+          >
             <button
               type="button"
-              onClick={() => scrollToSection('apps')}
+              onClick={() => switchPage('setup')}
               className={
-                darkMode
-                  ? 'whitespace-nowrap text-zinc-300 transition hover:text-white'
-                  : 'whitespace-nowrap text-zinc-600 transition hover:text-black'
+                activePage === 'setup'
+                  ? darkMode
+                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-[13px] font-semibold whitespace-nowrap text-white shadow-xs transition'
+                    : 'rounded-full bg-white px-4 py-1 text-[13px] font-semibold whitespace-nowrap text-[#1d1d1f] shadow-xs transition'
+                  : darkMode
+                  ? 'rounded-full px-4 py-1 text-[13px] font-medium whitespace-nowrap text-zinc-400 transition hover:text-white'
+                  : 'rounded-full px-4 py-1 text-[13px] font-medium whitespace-nowrap text-zinc-500 transition hover:text-black'
               }
             >
-              앱 목록
+              세팅 도구
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('tweaks')}
+              onClick={() => switchPage('guide')}
               className={
-                darkMode
-                  ? 'whitespace-nowrap text-zinc-300 transition hover:text-white'
-                  : 'whitespace-nowrap text-zinc-600 transition hover:text-black'
+                activePage === 'guide'
+                  ? darkMode
+                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-[13px] font-semibold whitespace-nowrap text-white shadow-xs transition'
+                    : 'rounded-full bg-white px-4 py-1 text-[13px] font-semibold whitespace-nowrap text-[#1d1d1f] shadow-xs transition'
+                  : darkMode
+                  ? 'rounded-full px-4 py-1 text-[13px] font-medium whitespace-nowrap text-zinc-400 transition hover:text-white'
+                  : 'rounded-full px-4 py-1 text-[13px] font-medium whitespace-nowrap text-zinc-500 transition hover:text-black'
               }
             >
-              초기 선택
+              설치 가이드
             </button>
           </nav>
 
           {/* Right: Search + Submit App + Theme Toggle + Fixed-Width Copy CTA Slot */}
           <div className="flex items-center justify-end gap-2 justify-self-end sm:gap-3">
-            <div className="relative hidden sm:block">
-              <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="앱 · 설정 검색"
-                className={
-                  darkMode
-                    ? 'w-44 rounded-full bg-zinc-900 py-1.5 pr-11 pl-8 text-xs text-zinc-100 placeholder-zinc-500 outline-none ring-1 ring-zinc-800 transition focus:ring-[#0071e3]'
-                    : 'w-44 rounded-full bg-[#f5f5f7] py-1.5 pr-11 pl-8 text-xs text-zinc-900 placeholder-zinc-400 outline-none transition focus:ring-2 focus:ring-[#0071e3]/40'
-                }
-              />
-              {searchQuery ? (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="검색어 지우기"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                >
-                  <IconX className="h-3.5 w-3.5" />
-                </button>
-              ) : (
-                <span
+            {activePage === 'setup' && (
+              <div className="relative hidden sm:block">
+                <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="앱 · 설정 검색"
                   className={
                     darkMode
-                      ? 'pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400'
-                      : 'pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 shadow-xs'
+                      ? 'w-44 rounded-full bg-zinc-900 py-1.5 pr-11 pl-8 text-xs text-zinc-100 placeholder-zinc-500 outline-none ring-1 ring-zinc-800 transition focus:ring-[#0071e3]'
+                      : 'w-44 rounded-full bg-[#f5f5f7] py-1.5 pr-11 pl-8 text-xs text-zinc-900 placeholder-zinc-400 outline-none transition focus:ring-2 focus:ring-[#0071e3]/40'
                   }
-                >
-                  ⌘K
-                </span>
-              )}
-            </div>
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="검색어 지우기"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                  >
+                    <IconX className="h-3.5 w-3.5" />
+                  </button>
+                ) : (
+                  <span
+                    className={
+                      darkMode
+                        ? 'pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400'
+                        : 'pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 shadow-xs'
+                    }
+                  >
+                    ⌘K
+                  </span>
+                )}
+              </div>
+            )}
 
             <a
               href={CONFIG.issueRequestUrl}
@@ -2728,492 +3430,630 @@ export default function App() {
             </div>
           </div>
         </div>
-      </header>
 
-      {/* 2. SIGNATURE HERO SECTION */}
-      <section className="mx-auto max-w-4xl px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20 sm:pb-16">
-        <h1 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-          <span>Install</span>
-
-          {selectedAppList.length === 0 ? (
-            <button
-              type="button"
-              onClick={() => scrollToSection('apps')}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-[#0071e3] bg-[#0071e3]/5 px-5 py-1.5 text-xl font-bold text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:text-3xl"
-            >
-              <IconPlus className="h-5 w-5 sm:h-6 sm:w-6" />
-              <span>앱 선택하기</span>
-            </button>
-          ) : (
-            <>
-              {selectedAppList.slice(0, 5).map((app) => (
-                <span
-                  key={app.id}
-                  className={
-                    darkMode
-                      ? 'inline-flex items-center gap-2 rounded-full bg-zinc-800 py-1.5 pr-3 pl-2 text-lg font-bold text-white sm:text-2xl'
-                      : 'inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] py-1.5 pr-3 pl-2 text-lg font-bold text-[#1d1d1f] sm:text-2xl'
-                  }
-                >
-                  <AppIcon app={app} size="sm" />
-                  <span>{app.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => toggleApp(app.id)}
-                    aria-label={`${app.name} 선택 해제`}
-                    className={
-                      darkMode
-                        ? 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-white'
-                        : 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-800'
-                    }
-                  >
-                    <IconX className="h-3.5 w-3.5" />
-                  </button>
-                </span>
-              ))}
-
-              {selectedAppList.length > 5 && (
-                <span
-                  className={
-                    darkMode
-                      ? 'inline-flex items-center rounded-full bg-zinc-800 px-3.5 py-1.5 text-base font-bold text-zinc-300 sm:text-xl'
-                      : 'inline-flex items-center rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-base font-bold text-zinc-600 sm:text-xl'
-                  }
-                >
-                  +{selectedAppList.length - 5}개 더
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('apps')}
-                title="앱 추가하기"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#0071e3] text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:h-11 sm:w-11"
-              >
-                <IconPlus className="h-5 w-5" />
-              </button>
-            </>
-          )}
-
-          <span>on your new Windows.</span>
-        </h1>
-
-        <p
+        {/* Mobile 2-Page Switcher */}
+        <div
           className={
             darkMode
-              ? 'mx-auto mt-5 max-w-xl text-sm text-zinc-400 sm:text-base'
-              : 'mx-auto mt-5 max-w-xl text-sm text-zinc-500 sm:text-base'
+              ? 'flex justify-center border-t border-zinc-800/70 px-4 py-2 md:hidden'
+              : 'flex justify-center border-t border-zinc-200/60 px-4 py-2 md:hidden'
           }
         >
-          엄선된 {APPS.length}개 앱과 {TWEAKS.length}개 윈도우 초기 설정을 골라보세요.
-          <br />
-          PowerShell 명령어를 자동으로 작성해 드립니다.
-        </p>
-
-        {/* Inline Command Pill + Blue Copy CTA + Compact .ps1 */}
-        <div className="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           <div
-            onClick={handleCopyCommand}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') handleCopyCommand();
-            }}
             className={
               darkMode
-                ? 'flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-zinc-900 px-5 py-3 font-mono text-xs ring-1 ring-zinc-800 transition hover:ring-zinc-700 sm:text-sm'
-                : 'flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#f5f5f7] px-5 py-3 font-mono text-xs transition hover:bg-[#eceef1] sm:text-sm'
+                ? 'inline-flex items-center gap-1 rounded-full bg-zinc-900 p-1'
+                : 'inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] p-1'
             }
           >
-            <span className="text-zinc-400">$</span>
-            {compactPreviewArgs ? (
-              <>
-                <span className={darkMode ? 'text-zinc-200' : 'text-zinc-700'}>winget install</span>
-                <span className="truncate font-semibold text-[#0071e3]">{compactPreviewArgs}</span>
-              </>
-            ) : (
-              <span className="truncate text-zinc-400">
-                아래에서 앱이나 프리셋을 선택하면 명령어가 생성됩니다
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleCopyCommand}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ed]"
-            >
-              <IconCopy className="h-4 w-4" />
-              <span>명령어 복사</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadPs1}
-              title="PowerShell 스크립트(.ps1) 저장"
+              onClick={() => switchPage('setup')}
               className={
-                darkMode
-                  ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-200 ring-1 ring-zinc-800 transition hover:bg-zinc-800'
-                  : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-[#e5e5ea]'
+                activePage === 'setup'
+                  ? darkMode
+                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full bg-white px-4 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
+                  : 'rounded-full px-4 py-1 text-xs font-medium text-zinc-400'
               }
             >
-              <IconDownload className="h-4 w-4" />
-              <span>.ps1</span>
+              세팅 도구
             </button>
-          </div>
-        </div>
-
-        {/* Helper Text */}
-        <p className="mt-3.5 text-xs text-zinc-500">
-          PowerShell (관리자) 에 붙여넣어 실행하세요.
-        </p>
-
-        {/* Directly Underneath Helper Text: Windows/Office Activation + Adobe GenP */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={handleOpenActivation}
-            className={
-              darkMode
-                ? 'inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white'
-                : 'inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-[#f5f5f7]'
-            }
-          >
-            <IconKey className="h-3.5 w-3.5 text-[#0071e3]" />
-            <span>윈도우 / 오피스 인증 실행</span>
-          </button>
-
-          <a
-            href={CONFIG.genpUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={
-              darkMode
-                ? 'inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white'
-                : 'inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-[#f5f5f7]'
-            }
-          >
-            <span>Adobe GenP 인증</span>
-            <IconExternal className="h-3.5 w-3.5 text-zinc-400" />
-          </a>
-        </div>
-
-        {/* Segmented Preset Switcher + Subtle Reset (Fixed Center Alignment) */}
-        <div className="mt-7 inline-grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div aria-hidden="true" />
-          <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#f5f5f7] p-1 dark:bg-zinc-900">
-            {PRESETS.map((preset) => {
-              const isActive = activePreset === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => applyPreset(preset)}
-                  className={
-                    isActive
-                      ? darkMode
-                        ? 'rounded-full bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-[13px]'
-                        : 'rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#1d1d1f] shadow-sm transition sm:text-[13px]'
-                      : darkMode
-                      ? 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-zinc-200 sm:text-[13px]'
-                      : 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900 sm:text-[13px]'
-                  }
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex justify-start">
             <button
               type="button"
-              onClick={clearAll}
-              disabled={totalSelectedCount === 0 && !includeActivation}
-              aria-hidden={totalSelectedCount === 0 && !includeActivation}
-              tabIndex={totalSelectedCount === 0 && !includeActivation ? -1 : 0}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-400 transition hover:text-zinc-700 dark:hover:text-zinc-200 ${
-                totalSelectedCount > 0 || includeActivation
-                  ? 'opacity-100'
-                  : 'pointer-events-none select-none opacity-0'
-              }`}
+              onClick={() => switchPage('guide')}
+              className={
+                activePage === 'guide'
+                  ? darkMode
+                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full bg-white px-4 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
+                  : 'rounded-full px-4 py-1 text-xs font-medium text-zinc-400'
+              }
             >
-              초기화
+              설치 가이드
             </button>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* 3. "START FROM A SETUP" DARK TERMINAL PREVIEW BLOCK */}
-      <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-        <p className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase">
-          START FROM A SETUP
-        </p>
-        <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {totalSelectedCount === 0
-            ? '프리셋을 고르거나 아래에서 직접 선택해 보세요.'
-            : `${selectedApps.size}개 앱 · ${selectedTweaks.size}개 초기 설정. ${
-                activePresetObj ? activePresetObj.tagline : '직접 구성한 나만의 세팅입니다.'
-              }`}
-        </h2>
+      {/* PAGE SWITCH */}
+      {activePage === 'guide' ? (
+        <InstallGuidePage
+          darkMode={darkMode}
+          onCopyText={handleCopyText}
+          onGoToSetup={() => switchPage('setup')}
+        />
+      ) : (
+        <>
+          {/* 2. SIGNATURE HERO SECTION */}
+          <section className="mx-auto max-w-4xl px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-12">
+            <h1 className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+              <span>Install</span>
 
-        <div className="mt-4 overflow-hidden rounded-2xl bg-[#111113] p-5 text-zinc-100 shadow-lg ring-1 ring-white/10">
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3.5">
-            <span className="text-xs font-medium text-zinc-400">
-              Your command · {selectedApps.size}개 앱 · {selectedTweaks.size}개 트윅
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
+              {selectedAppList.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('apps')}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-[#0071e3] bg-[#0071e3]/5 px-5 py-1.5 text-xl font-bold text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:text-3xl"
+                >
+                  <IconPlus className="h-5 w-5 sm:h-6 sm:w-6" />
+                  <span>앱 선택하기</span>
+                </button>
+              ) : (
+                <>
+                  {selectedAppList.slice(0, 5).map((app) => (
+                    <span
+                      key={app.id}
+                      className={
+                        darkMode
+                          ? 'inline-flex items-center gap-2 rounded-full bg-zinc-800 py-1.5 pr-3 pl-2 text-lg font-bold text-white sm:text-2xl'
+                          : 'inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] py-1.5 pr-3 pl-2 text-lg font-bold text-[#1d1d1f] sm:text-2xl'
+                      }
+                    >
+                      <AppIcon app={app} size="sm" />
+                      <span>{app.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => toggleApp(app.id)}
+                        aria-label={`${app.name} 선택 해제`}
+                        className={
+                          darkMode
+                            ? 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-white'
+                            : 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-800'
+                        }
+                      >
+                        <IconX className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  ))}
+
+                  {selectedAppList.length > 5 && (
+                    <span
+                      className={
+                        darkMode
+                          ? 'inline-flex items-center rounded-full bg-zinc-800 px-3.5 py-1.5 text-base font-bold text-zinc-300 sm:text-xl'
+                          : 'inline-flex items-center rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-base font-bold text-zinc-600 sm:text-xl'
+                      }
+                    >
+                      +{selectedAppList.length - 5}개 더
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('apps')}
+                    title="앱 추가하기"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#0071e3] text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:h-11 sm:w-11"
+                  >
+                    <IconPlus className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+
+              <span>on your new Windows.</span>
+            </h1>
+
+            <p
+              className={
+                darkMode
+                  ? 'mx-auto mt-5 max-w-xl text-sm text-zinc-400 sm:text-base'
+                  : 'mx-auto mt-5 max-w-xl text-sm text-zinc-500 sm:text-base'
+              }
+            >
+              엄선된 {APPS.length}개 앱과 {TWEAKS.length}개 윈도우 초기 설정을 골라보세요.
+              <br />
+              PowerShell 명령어를 자동으로 작성해 드립니다.
+            </p>
+
+            {/* Inline Command Pill + Blue Copy CTA + Compact .ps1 */}
+            <div className="mt-7 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+              <div
+                onClick={handleCopyCommand}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') handleCopyCommand();
+                }}
+                className={
+                  darkMode
+                    ? 'flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-zinc-900 px-5 py-3 font-mono text-xs ring-1 ring-zinc-800 transition hover:ring-zinc-700 sm:text-sm'
+                    : 'flex max-w-full cursor-pointer items-center gap-2 overflow-hidden rounded-full bg-[#f5f5f7] px-5 py-3 font-mono text-xs transition hover:bg-[#eceef1] sm:text-sm'
+                }
+              >
+                <span className="text-zinc-400">$</span>
+                {compactPreviewArgs ? (
+                  <>
+                    <span className={darkMode ? 'text-zinc-200' : 'text-zinc-700'}>winget install</span>
+                    <span className="truncate font-semibold text-[#0071e3]">{compactPreviewArgs}</span>
+                  </>
+                ) : (
+                  <span className="truncate text-zinc-400">
+                    아래에서 앱이나 프리셋을 선택하면 명령어가 생성됩니다
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyCommand}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ed]"
+                >
+                  <IconCopy className="h-4 w-4" />
+                  <span>명령어 복사</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPs1}
+                  title="PowerShell 스크립트(.ps1) 저장"
+                  className={
+                    darkMode
+                      ? 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-3 text-sm font-semibold text-zinc-200 ring-1 ring-zinc-800 transition hover:bg-zinc-800'
+                      : 'inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-3 text-sm font-semibold text-zinc-700 transition hover:bg-[#e5e5ea]'
+                  }
+                >
+                  <IconDownload className="h-4 w-4" />
+                  <span>.ps1</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Helper Text */}
+            <p className="mt-3.5 text-xs text-zinc-500">
+              PowerShell (관리자) 에 붙여넣어 실행하세요.
+            </p>
+
+            {/* Directly Underneath Helper Text: Windows/Office Activation + Adobe GenP */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
-                onClick={handleShareLink}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+                onClick={handleOpenActivation}
+                className={
+                  darkMode
+                    ? 'inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white'
+                    : 'inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-[#f5f5f7]'
+                }
               >
-                <IconLink className="h-3.5 w-3.5" />
-                <span>링크 공유</span>
+                <IconKey className="h-3.5 w-3.5 text-[#0071e3]" />
+                <span>윈도우 / 오피스 인증 실행</span>
               </button>
-              <button
-                type="button"
-                onClick={handleDownloadPs1}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+
+              <a
+                href={CONFIG.genpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  darkMode
+                    ? 'inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white'
+                    : 'inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-[#f5f5f7]'
+                }
               >
-                <IconDownload className="h-3.5 w-3.5" />
-                <span>.ps1 저장</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowFullTerminal((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
-              >
-                <IconCode className="h-3.5 w-3.5" />
-                <span>{showFullTerminal ? '간략히' : '전체 보기'}</span>
-              </button>
-              {(totalSelectedCount > 0 || includeActivation) && (
+                <span>Adobe GenP 인증</span>
+                <IconExternal className="h-3.5 w-3.5 text-zinc-400" />
+              </a>
+            </div>
+
+            {/* Segmented Preset Switcher + Subtle Reset (Fixed Center Alignment) */}
+            <div className="mt-7 inline-grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div aria-hidden="true" />
+              <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#f5f5f7] p-1 dark:bg-zinc-900">
+                {PRESETS.map((preset) => {
+                  const isActive = activePreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      className={
+                        isActive
+                          ? darkMode
+                            ? 'rounded-full bg-zinc-800 px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-[13px]'
+                            : 'rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#1d1d1f] shadow-sm transition sm:text-[13px]'
+                          : darkMode
+                          ? 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-zinc-200 sm:text-[13px]'
+                          : 'rounded-full px-4 py-1.5 text-xs font-medium text-zinc-500 transition hover:text-zinc-900 sm:text-[13px]'
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex justify-start">
                 <button
                   type="button"
                   onClick={clearAll}
-                  title="선택 초기화"
-                  aria-label="선택 초기화"
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-zinc-300 transition hover:bg-red-500/20 hover:text-red-400"
+                  disabled={totalSelectedCount === 0 && !includeActivation}
+                  aria-hidden={totalSelectedCount === 0 && !includeActivation}
+                  tabIndex={totalSelectedCount === 0 && !includeActivation ? -1 : 0}
+                  className={`rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-400 transition hover:text-zinc-700 dark:hover:text-zinc-200 ${
+                    totalSelectedCount > 0 || includeActivation
+                      ? 'opacity-100'
+                      : 'pointer-events-none select-none opacity-0'
+                  }`}
                 >
-                  <IconX className="h-3.5 w-3.5" />
+                  초기화
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={handleCopyCommand}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-zinc-200"
-              >
-                <IconCopy className="h-3.5 w-3.5" />
-                <span>명령어 복사</span>
-              </button>
+              </div>
             </div>
-          </div>
 
-          <pre
-            className={
-              showFullTerminal
-                ? 'mt-4 max-h-96 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
-                : 'mt-4 max-h-36 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
-            }
-          >
-            <code>{generatedScript}</code>
-          </pre>
-        </div>
-
-        <p className="mt-2.5 text-xs text-zinc-400">
-          PowerShell에 직접 붙여넣기 전까지는 PC에 아무것도 실행되지 않습니다.
-        </p>
-      </section>
-
-      {/* Mobile Search Bar */}
-      <div className="mx-auto mb-8 max-w-4xl px-4 sm:hidden">
-        <div className="relative">
-          <IconSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="앱 이름 또는 윈도우 설정 검색..."
-            className={
-              darkMode
-                ? 'w-full rounded-full bg-zinc-900 py-2.5 pr-9 pl-10 text-sm text-zinc-100 placeholder-zinc-500 outline-none ring-1 ring-zinc-800'
-                : 'w-full rounded-full bg-[#f5f5f7] py-2.5 pr-9 pl-10 text-sm text-zinc-900 placeholder-zinc-400 outline-none'
-            }
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400"
-            >
-              <IconX className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 4. 10 APP CATEGORIES — CLEAN 2-COLUMN CARDS */}
-      <main id="apps" className="mx-auto max-w-4xl space-y-14 px-4 sm:px-6">
-        {filteredCategories.map((category) => (
-          <section key={category.id}>
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                  {category.title}
-                </h2>
-                <p
+            {/* Category Pill Filter Bar (Directly below Presets) */}
+            <div className="mx-auto mt-6 max-w-4xl">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('all')}
                   className={
-                    darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+                    activeCategory === 'all'
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition'
+                      : darkMode
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-400 ring-1 ring-zinc-800 transition hover:bg-zinc-800 hover:text-zinc-200'
+                      : 'inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-[#e5e5ea] hover:text-zinc-900'
                   }
                 >
-                  {category.description}
-                </p>
-              </div>
-              <span className="text-xs font-medium text-zinc-400">
-                {category.en} · {category.apps.length}
-              </span>
-            </div>
+                  <span>전체</span>
+                  <span
+                    className={
+                      activeCategory === 'all'
+                        ? 'text-[10px] font-semibold text-white/80'
+                        : 'text-[10px] text-zinc-400'
+                    }
+                  >
+                    {APPS.length + TWEAKS.length}
+                  </span>
+                </button>
 
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-              {category.apps.map((app) => (
-                <AppCard
-                  key={app.id}
-                  app={app}
-                  isSelected={selectedApps.has(app.id)}
-                  darkMode={darkMode}
-                  onToggle={toggleApp}
-                />
-              ))}
+                {PRE_SORTED_CATEGORIES.map((cat) => {
+                  const isActive = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setActiveCategory(cat.id)}
+                      className={
+                        isActive
+                          ? 'inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition'
+                          : darkMode
+                          ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-400 ring-1 ring-zinc-800 transition hover:bg-zinc-800 hover:text-zinc-200'
+                          : 'inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-[#e5e5ea] hover:text-zinc-900'
+                      }
+                    >
+                      <span>{cat.title}</span>
+                      <span
+                        className={
+                          isActive
+                            ? 'text-[10px] font-semibold text-white/80'
+                            : 'text-[10px] text-zinc-400'
+                        }
+                      >
+                        {cat.apps.length}
+                      </span>
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('tweaks')}
+                  className={
+                    activeCategory === 'tweaks'
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition'
+                      : darkMode
+                      ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-400 ring-1 ring-zinc-800 transition hover:bg-zinc-800 hover:text-zinc-200'
+                      : 'inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-[#e5e5ea] hover:text-zinc-900'
+                  }
+                >
+                  <span>윈도우 초기 설정</span>
+                  <span
+                    className={
+                      activeCategory === 'tweaks'
+                        ? 'text-[10px] font-semibold text-white/80'
+                        : 'text-[10px] text-zinc-400'
+                    }
+                  >
+                    {TWEAKS.length}
+                  </span>
+                </button>
+              </div>
             </div>
           </section>
-        ))}
 
-        {/* 5. WINDOWS INITIAL SETTINGS (#tweaks) — NO COUNT NEXT TO TITLE */}
-        {filteredTweaks.length > 0 && (
-          <section id="tweaks" className="pt-4">
-            <div className="mb-4">
-              <h2 className="text-xl font-bold tracking-tight sm:text-2xl">윈도우 초기 설정</h2>
-              <p
+          {/* 3. "START FROM A SETUP" DARK TERMINAL PREVIEW BLOCK */}
+          <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+            <p className="text-[11px] font-bold tracking-widest text-zinc-400 uppercase">
+              START FROM A SETUP
+            </p>
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {totalSelectedCount === 0
+                ? '프리셋을 고르거나 아래에서 직접 선택해 보세요.'
+                : `${selectedApps.size}개 앱 · ${selectedTweaks.size}개 초기 설정. ${
+                    activePresetObj ? activePresetObj.tagline : '직접 구성한 나만의 세팅입니다.'
+                  }`}
+            </h2>
+
+            <div className="mt-4 overflow-hidden rounded-2xl bg-[#111113] p-5 text-zinc-100 shadow-lg ring-1 ring-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3.5">
+                <span className="text-xs font-medium text-zinc-400">
+                  Your command · {selectedApps.size}개 앱 · {selectedTweaks.size}개 트윅
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleShareLink}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+                  >
+                    <IconLink className="h-3.5 w-3.5" />
+                    <span>링크 공유</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPs1}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+                  >
+                    <IconDownload className="h-3.5 w-3.5" />
+                    <span>.ps1 저장</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowFullTerminal((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+                  >
+                    <IconCode className="h-3.5 w-3.5" />
+                    <span>{showFullTerminal ? '간략히' : '전체 보기'}</span>
+                  </button>
+                  {(totalSelectedCount > 0 || includeActivation) && (
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      title="선택 초기화"
+                      aria-label="선택 초기화"
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-zinc-300 transition hover:bg-red-500/20 hover:text-red-400"
+                    >
+                      <IconX className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopyCommand}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-zinc-200"
+                  >
+                    <IconCopy className="h-3.5 w-3.5" />
+                    <span>명령어 복사</span>
+                  </button>
+                </div>
+              </div>
+
+              <pre
                 className={
-                  darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+                  showFullTerminal
+                    ? 'mt-4 max-h-96 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
+                    : 'mt-4 max-h-36 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
                 }
               >
-                탐색기, 작업 표시줄, 전원 옵션, 게임 성능 등 번거로운 레지스트리 설정을 한 번에 적용합니다.
-              </p>
+                <code>{generatedScript}</code>
+              </pre>
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-              {filteredTweaks.map((tweak) => (
-                <TweakCard
-                  key={tweak.id}
-                  tweak={tweak}
-                  isSelected={selectedTweaks.has(tweak.id)}
-                  darkMode={darkMode}
-                  onToggle={toggleTweak}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Empty Search State */}
-        {filteredCategories.length === 0 && filteredTweaks.length === 0 && (
-          <div
-            className={
-              darkMode
-                ? 'rounded-2xl bg-zinc-900 p-12 text-center'
-                : 'rounded-2xl bg-[#f5f5f7] p-12 text-center'
-            }
-          >
-            <p className="text-sm font-semibold">
-              &ldquo;{searchQuery}&rdquo;에 해당하는 앱이나 윈도우 설정이 없습니다.
+            <p className="mt-2.5 text-xs text-zinc-400">
+              PowerShell에 직접 붙여넣기 전까지는 PC에 아무것도 실행되지 않습니다.
             </p>
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="mt-4 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0077ed]"
-            >
-              검색어 초기화
-            </button>
+          </section>
+
+          {/* Mobile Search Bar */}
+          <div className="mx-auto mb-8 max-w-4xl px-4 sm:hidden">
+            <div className="relative">
+              <IconSearch className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="앱 이름 또는 윈도우 설정 검색..."
+                className={
+                  darkMode
+                    ? 'w-full rounded-full bg-zinc-900 py-2.5 pr-9 pl-10 text-sm text-zinc-100 placeholder-zinc-500 outline-none ring-1 ring-zinc-800'
+                    : 'w-full rounded-full bg-[#f5f5f7] py-2.5 pr-9 pl-10 text-sm text-zinc-900 placeholder-zinc-400 outline-none'
+                }
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400"
+                >
+                  <IconX className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
-        )}
 
-        {/* 6. BOTTOM DEDICATED DOWNLOAD BANNERS */}
-        <section className="space-y-3.5 pt-6">
-          <h2 className="text-lg font-bold tracking-tight">추가 보안 · 정리 도구</h2>
-
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            <a
-              href={CONFIG.mzkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={
-                darkMode
-                  ? 'group flex items-center justify-between gap-4 rounded-2xl bg-zinc-900 p-5 transition hover:bg-zinc-800/90'
-                  : 'group flex items-center justify-between gap-4 rounded-2xl bg-[#f5f5f7] p-5 transition hover:bg-[#eceef1]'
-              }
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
-                  <IconShield className="h-5 w-5" />
+          {/* 4. FILTERED APP CATEGORIES & TWEAKS */}
+          <main id="apps" className="mx-auto max-w-4xl space-y-14 px-4 sm:px-6">
+            {filteredCategories.map((category) => (
+              <section key={category.id}>
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+                      {category.title}
+                    </h2>
+                    <p
+                      className={
+                        darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+                      }
+                    >
+                      {category.description}
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-zinc-400">
+                    {category.en} · {category.apps.length}
+                  </span>
                 </div>
-                <div>
-                  <h3 className="text-[15px] font-semibold">Malware Zero Kit</h3>
-                  <p className={darkMode ? 'mt-0.5 text-xs text-zinc-400' : 'mt-0.5 text-xs text-zinc-500'}>
-                    무설치 악성코드·애드웨어 강력 제거 스크립트
+
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                  {category.apps.map((app) => (
+                    <AppCard
+                      key={app.id}
+                      app={app}
+                      isSelected={selectedApps.has(app.id)}
+                      darkMode={darkMode}
+                      onToggle={toggleApp}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            {/* 5. WINDOWS INITIAL SETTINGS (#tweaks) */}
+            {filteredTweaks.length > 0 && (
+              <section id="tweaks" className={activeCategory === 'all' ? 'pt-4' : ''}>
+                <div className="mb-4">
+                  <h2 className="text-xl font-bold tracking-tight sm:text-2xl">윈도우 초기 설정</h2>
+                  <p
+                    className={
+                      darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+                    }
+                  >
+                    탐색기, 작업 표시줄, 전원 옵션, 게임 성능 등 번거로운 레지스트리 설정을 한 번에 적용합니다.
                   </p>
                 </div>
-              </div>
-              <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
-            </a>
 
-            <a
-              href={CONFIG.guraUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                  {filteredTweaks.map((tweak) => (
+                    <TweakCard
+                      key={tweak.id}
+                      tweak={tweak}
+                      isSelected={selectedTweaks.has(tweak.id)}
+                      darkMode={darkMode}
+                      onToggle={toggleTweak}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Empty Search / Filter State */}
+            {filteredCategories.length === 0 && filteredTweaks.length === 0 && (
+              <div
+                className={
+                  darkMode
+                    ? 'rounded-2xl bg-zinc-900 p-12 text-center'
+                    : 'rounded-2xl bg-[#f5f5f7] p-12 text-center'
+                }
+              >
+                <p className="text-sm font-semibold">
+                  조건에 해당하는 앱이나 윈도우 설정이 없습니다.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setActiveCategory('all');
+                  }}
+                  className="mt-4 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0077ed]"
+                >
+                  필터 · 검색어 초기화
+                </button>
+              </div>
+            )}
+
+            {/* 6. BOTTOM DEDICATED DOWNLOAD BANNERS */}
+            <section className="space-y-3.5 pt-6">
+              <h2 className="text-lg font-bold tracking-tight">추가 보안 · 정리 도구</h2>
+
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                <a
+                  href={CONFIG.mzkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    darkMode
+                      ? 'group flex items-center justify-between gap-4 rounded-2xl bg-zinc-900 p-5 transition hover:bg-zinc-800/90'
+                      : 'group flex items-center justify-between gap-4 rounded-2xl bg-[#f5f5f7] p-5 transition hover:bg-[#eceef1]'
+                  }
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white shadow-sm">
+                      <IconShield className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-[15px] font-semibold">Malware Zero Kit</h3>
+                      <p className={darkMode ? 'mt-0.5 text-xs text-zinc-400' : 'mt-0.5 text-xs text-zinc-500'}>
+                        무설치 악성코드·애드웨어 강력 제거 스크립트
+                      </p>
+                    </div>
+                  </div>
+                  <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+                </a>
+
+                <a
+                  href={CONFIG.guraUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    darkMode
+                      ? 'group flex items-center justify-between gap-4 rounded-2xl bg-zinc-900 p-5 transition hover:bg-zinc-800/90'
+                      : 'group flex items-center justify-between gap-4 rounded-2xl bg-[#f5f5f7] p-5 transition hover:bg-[#eceef1]'
+                  }
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
+                      <IconShield className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-[15px] font-semibold">구라 제거기</h3>
+                      <p className={darkMode ? 'mt-0.5 text-xs text-zinc-400' : 'mt-0.5 text-xs text-zinc-500'}>
+                        국내 금융·관공서 불필요 보안 프로그램 일괄 제거
+                      </p>
+                    </div>
+                  </div>
+                  <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+                </a>
+              </div>
+            </section>
+
+            {/* Minimal Footer */}
+            <footer
               className={
                 darkMode
-                  ? 'group flex items-center justify-between gap-4 rounded-2xl bg-zinc-900 p-5 transition hover:bg-zinc-800/90'
-                  : 'group flex items-center justify-between gap-4 rounded-2xl bg-[#f5f5f7] p-5 transition hover:bg-[#eceef1]'
+                  ? 'border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-500'
+                  : 'border-t border-zinc-200/80 pt-8 pb-4 text-xs text-zinc-400'
               }
             >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white shadow-sm">
-                  <IconShield className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-[15px] font-semibold">구라 제거기</h3>
-                  <p className={darkMode ? 'mt-0.5 text-xs text-zinc-400' : 'mt-0.5 text-xs text-zinc-500'}>
-                    국내 금융·관공서 불필요 보안 프로그램 일괄 제거
-                  </p>
-                </div>
+              <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                <p className="font-medium">{CONFIG.siteName}</p>
+                <a
+                  href={CONFIG.issueRequestUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-[#0071e3]"
+                >
+                  앱 추가 요청 (GitHub Issues)
+                </a>
               </div>
-              <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
-            </a>
-          </div>
-        </section>
-
-        {/* Minimal Footer */}
-        <footer
-          className={
-            darkMode
-              ? 'border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-500'
-              : 'border-t border-zinc-200/80 pt-8 pb-4 text-xs text-zinc-400'
-          }
-        >
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="font-medium">{CONFIG.siteName}</p>
-            <a
-              href={CONFIG.issueRequestUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-[#0071e3]"
-            >
-              앱 추가 요청 (GitHub Issues)
-            </a>
-          </div>
-        </footer>
-      </main>
+            </footer>
+          </main>
+        </>
+      )}
 
       {/* 7. FLOATING BOTTOM PILL BAR (ONLY VISIBLE WHEN >= 1 ITEM SELECTED) */}
       {(totalSelectedCount > 0 || includeActivation) && (
@@ -3354,10 +4194,7 @@ export default function App() {
               <code className="truncate">{CONFIG.activationCmd}</code>
               <button
                 type="button"
-                onClick={async () => {
-                  await copyToClipboard(CONFIG.activationCmd);
-                  triggerToast('인증 명령어가 복사되었습니다.');
-                }}
+                onClick={() => handleCopyText(CONFIG.activationCmd, '인증 명령어가 복사되었습니다.')}
                 className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-zinc-200"
               >
                 복사
