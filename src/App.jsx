@@ -8,6 +8,7 @@ const CONFIG = {
   repoUrl: 'https://github.com/f1wr/win-settings',
   issueRequestUrl: 'https://github.com/f1wr/win-settings/issues',
   activationCmd: 'irm https://get.activated.win | iex',
+  ps1PolicyCmd: 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser',
   genpUrl: 'https://wiki.dbzer0.com/genp-guides/',
   mzkUrl: 'https://malzero.xyz/download',
   guraUrl: 'https://teus.me'
@@ -276,8 +277,8 @@ const RAW_APPS = [
     category: 'utilities',
     name: 'UniGetUI',
     type: 'winget',
-    wingetId: 'MartiCliment.UniGetUI',
-    url: 'https://www.marticliment.com/unigetui/',
+    wingetId: 'Devolutions.UniGetUI',
+    url: 'https://github.com/Devolutions/UniGetUI/releases/latest',
     icons: [
       'https://raw.githubusercontent.com/Devolutions/UniGetUI/main/media/icon.png',
       'https://cdn.jsdelivr.net/gh/Devolutions/UniGetUI@main/media/icon.png',
@@ -414,9 +415,8 @@ const RAW_APPS = [
     id: 'aimp',
     category: 'media',
     name: 'AIMP',
-    type: 'winget',
-    wingetId: 'AIMP.AIMP',
-    url: 'https://www.aimp.ru/',
+    type: 'direct',
+    url: 'https://www.aimp.ru/?do=download&os=windows',
     icons: [
       'https://cdn.simpleicons.org/aimp',
       'https://www.google.com/s2/favicons?domain=aimp.ru&sz=128'
@@ -430,8 +430,9 @@ const RAW_APPS = [
     category: 'media',
     name: 'Apple Music',
     type: 'winget',
-    wingetId: 'Apple.AppleMusic',
-    url: 'https://music.apple.com/',
+    wingetId: '9PFHDD62MXS1',
+    wingetSource: 'msstore',
+    url: 'https://apps.microsoft.com/detail/9pfhdd62mxs1',
     icons: ['https://cdn.simpleicons.org/applemusic/ffffff'],
     iconBg: '#FA243C',
     glyph: 'play',
@@ -528,6 +529,7 @@ const RAW_APPS = [
     name: 'Spotify',
     type: 'winget',
     wingetId: 'Spotify.Spotify',
+    noAdmin: true,
     url: 'https://open.spotify.com/',
     icons: [
       'https://api.iconify.design/logos/spotify-icon.svg',
@@ -643,6 +645,7 @@ const RAW_APPS = [
     name: 'Battle.net',
     type: 'winget',
     wingetId: 'Blizzard.BattleNet',
+    wingetLocation: 'C:\\Program Files (x86)\\Battle.net',
     url: 'https://www.blizzard.com/',
     icons: [
       'https://cdn.simpleicons.org/battledotnet',
@@ -668,8 +671,7 @@ const RAW_APPS = [
     id: 'exitlag',
     category: 'gaming',
     name: 'ExitLag',
-    type: 'winget',
-    wingetId: 'ExitLag.ExitLag',
+    type: 'direct',
     url: 'https://www.exitlag.com/download',
     icons: ['https://www.google.com/s2/favicons?domain=exitlag.com&sz=128'],
     glyph: 'bolt',
@@ -754,8 +756,7 @@ const RAW_APPS = [
     id: 'riot-client',
     category: 'gaming',
     name: 'Riot Client',
-    type: 'winget',
-    wingetId: 'RiotGames.Valorant.Live',
+    type: 'direct',
     url: 'https://www.riotgames.com/ko',
     icons: ['https://cdn.simpleicons.org/riotgames'],
     glyph: 'gamepad',
@@ -900,8 +901,8 @@ const RAW_APPS = [
     category: 'security',
     name: 'NordVPN',
     type: 'winget',
-    wingetId: 'NordVPN.NordVPN',
-    url: 'https://nordvpn.com/',
+    wingetId: 'NordSecurity.NordVPN',
+    url: 'https://nordvpn.com/download/windows/',
     icons: ['https://cdn.simpleicons.org/nordvpn'],
     glyph: 'shield',
     color: '#4687FF',
@@ -1338,7 +1339,8 @@ const RAW_TWEAKS = [
     description: '작업 표시줄의 뉴스·날씨 위젯 아이콘을 숨겨 공간을 확보합니다.',
     explorerRestart: true,
     commands: [
-      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 0 /f'
+      'reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f',
+      'reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced" /v TaskbarDa /t REG_DWORD /d 0 /f 2>$null | Out-Null'
     ]
   },
   {
@@ -2134,13 +2136,27 @@ const AppCard = memo(function AppCard({ app, isSelected, darkMode, onToggle }) {
         <div
           className={
             darkMode
-              ? 'mt-1.5 flex items-center gap-1.5 text-[11px] text-zinc-500'
-              : 'mt-1.5 flex items-center gap-1.5 text-[11px] text-zinc-400'
+              ? 'mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500'
+              : 'mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400'
           }
         >
           <span>{app.categoryTitle}</span>
           <span>·</span>
-          <span>{isDirect ? '직접 다운로드' : 'winget'}</span>
+          <span>
+            {isDirect ? '직접 다운로드' : app.wingetSource === 'msstore' ? 'msstore' : 'winget'}
+          </span>
+          {app.wingetLocation && (
+            <>
+              <span>·</span>
+              <span className={darkMode ? 'text-sky-400' : 'text-sky-600'}>경로 자동 지정</span>
+            </>
+          )}
+          {app.noAdmin && (
+            <>
+              <span>·</span>
+              <span className={darkMode ? 'text-amber-400' : 'text-amber-600'}>일반 권한</span>
+            </>
+          )}
           {app.requiresSandbox && (
             <>
               <span>·</span>
@@ -2820,6 +2836,7 @@ export default function App() {
   const [showActivationModal, setShowActivationModal] = useState(false);
   const [includeActivation, setIncludeActivation] = useState(false);
   const [showScriptModal, setShowScriptModal] = useState(false);
+  const [showPs1GuideModal, setShowPs1GuideModal] = useState(false);
   const [showFullTerminal, setShowFullTerminal] = useState(false);
 
   const [toast, setToast] = useState(null);
@@ -2895,6 +2912,7 @@ export default function App() {
       if (e.key === 'Escape') {
         if (showActivationModal) setShowActivationModal(false);
         else if (showScriptModal) setShowScriptModal(false);
+        else if (showPs1GuideModal) setShowPs1GuideModal(false);
         else if (document.activeElement === searchInputRef.current) {
           setSearchQuery('');
           searchInputRef.current?.blur();
@@ -2903,8 +2921,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showActivationModal, showScriptModal, activePage]);
-
+  }, [showActivationModal, showScriptModal, showPs1GuideModal, activePage]);
   const toggleApp = useCallback((id) => {
     setActivePreset(null);
     setSelectedApps((prev) => {
@@ -2966,6 +2983,7 @@ export default function App() {
 
     const lines = [
       '# How to Setting my Windows · PowerShell Setup Script (관리자 권한 실행)',
+      '# (.ps1 파일 실행 시 오류가 나면 먼저 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser 를 실행하세요.)',
       "# (참고: 실행 중 창 내부를 클릭해 제목이 '선택'으로 바뀌면 일시정지됩니다. Enter 또는 Esc를 누르세요.)",
       '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
       '$OutputEncoding = [System.Text.Encoding]::UTF8',
@@ -2980,7 +2998,7 @@ export default function App() {
       lines.push(CONFIG.activationCmd);
     }
 
-    const wingetIds = [];
+    const wingetApps = [];
     const directApps = [];
 
     selectedApps.forEach((id) => {
@@ -2989,11 +3007,11 @@ export default function App() {
       if (app.type === 'direct') {
         directApps.push(app);
       } else {
-        wingetIds.push(app.wingetId);
+        wingetApps.push(app);
       }
     });
 
-    if (wingetIds.length > 0) {
+    if (wingetApps.length > 0) {
       lines.push('');
       lines.push('# [1] winget 환경 점검 및 MSIX/UWP 런타임 자동 복구 준비');
       lines.push('$wgTempDir = Join-Path $env:TEMP "win-settings-winget"');
@@ -3089,56 +3107,94 @@ export default function App() {
       lines.push('        winget source update --name winget | Out-Null');
       lines.push('    }');
       lines.push('');
-      lines.push(`    # winget 앱 일괄 설치 (${wingetIds.length}개)`);
+      lines.push(`    # winget 앱 일괄 설치 (${wingetApps.length}개)`);
       lines.push('    $alreadyInstalledCodes = @(-1978335189, -1978335135, -1978334962, -1978334963)');
+      lines.push('    $fallbackApps = @()');
       lines.push('    $wingetApps = @(');
-      wingetIds.forEach((pkg) => lines.push(`        "${pkg}"`));
+      wingetApps.forEach((app) => {
+        const src = app.wingetSource || 'winget';
+        const loc = app.wingetLocation || '';
+        const noAdmin = app.noAdmin ? '$true' : '$false';
+        const safeName = app.name.replace(/"/g, '`"');
+        lines.push(
+          `        @{ Id = "${app.wingetId}"; Name = "${safeName}"; Source = "${src}"; Location = "${loc}"; NoAdmin = ${noAdmin}; Url = "${app.url}" }`
+        );
+      });
       lines.push('    )');
-      lines.push('    foreach ($id in $wingetApps) {');
-      lines.push('        Write-Host ">> 설치 중: $id" -ForegroundColor Cyan');
-      lines.push(
-        '        winget install --id $id -e --source winget --silent --accept-package-agreements --accept-source-agreements'
-      );
+      lines.push('    foreach ($app in $wingetApps) {');
+      lines.push('        $id = $app.Id');
+      lines.push('        $name = $app.Name');
+      lines.push('        $src = $app.Source');
+      lines.push('        $loc = $app.Location');
+      lines.push('        $noAdmin = $app.NoAdmin');
+      lines.push('        $url = $app.Url');
+      lines.push('        Write-Host ">> 설치 중: $name ($id)" -ForegroundColor Cyan');
+      lines.push('        if ($noAdmin) {');
+      lines.push('            Write-Host "   [일반 권한] 관리자 권한 제한 앱 -> 일반 사용자 권한 창에서 설치를 시작합니다: $name" -ForegroundColor Yellow');
+      lines.push('            runas /trustlevel:0x20000 "cmd /c winget install --id $id -e --source $src --silent --accept-package-agreements --accept-source-agreements" | Out-Null');
+      lines.push('            continue');
+      lines.push('        }');
+      lines.push('        $wgArgs = @("install", "--id", $id, "-e", "--source", $src, "--accept-package-agreements", "--accept-source-agreements")');
+      lines.push('        if ($loc) {');
+      lines.push('            New-Item -Path $loc -ItemType Directory -Force | Out-Null');
+      lines.push('            $wgArgs += @("--location", $loc)');
+      lines.push('        }');
+      lines.push('        & winget @wgArgs --silent');
       lines.push('        if ($LASTEXITCODE -eq 0) {');
-      lines.push('            Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('            Write-Host "   [완료] $name" -ForegroundColor Green');
       lines.push('        } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
-      lines.push('            Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('            Write-Host "   [이미 설치됨] $name" -ForegroundColor DarkGray');
+      lines.push('        } elseif ($LASTEXITCODE -eq -1978335146) {');
+      lines.push('            Write-Host "   [일반 권한 전환] 관리자 권한 불가 -> 일반 사용자 권한으로 설치를 시작합니다: $name" -ForegroundColor Yellow');
+      lines.push('            runas /trustlevel:0x20000 "cmd /c winget install --id $id -e --source $src --silent --accept-package-agreements --accept-source-agreements" | Out-Null');
       lines.push('        } elseif ($LASTEXITCODE -eq -1978334972) {');
-      lines.push('            Write-Host "   [종속성 복구] MSIX/UWP 필수 런타임 설치 후 재시도: $id" -ForegroundColor Yellow');
+      lines.push('            Write-Host "   [종속성 복구] MSIX/UWP 필수 런타임 설치 후 재시도: $name" -ForegroundColor Yellow');
       lines.push('            Install-MsixRuntimeDeps');
-      lines.push('            Write-Host "   [3/3] $id 재설치 실행 중..." -ForegroundColor Cyan');
-      lines.push(
-        '            winget install --id $id -e --source winget --silent --accept-package-agreements --accept-source-agreements'
-      );
+      lines.push('            Write-Host "   [3/3] $name 재설치 실행 중..." -ForegroundColor Cyan');
+      lines.push('            & winget @wgArgs --silent');
       lines.push('            if ($LASTEXITCODE -eq 0) {');
-      lines.push('                Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('                Write-Host "   [완료] $name" -ForegroundColor Green');
       lines.push('            } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
-      lines.push('                Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('                Write-Host "   [이미 설치됨] $name" -ForegroundColor DarkGray');
       lines.push('            } else {');
-      lines.push(
-        '                winget install --id $id -e --source winget --accept-package-agreements --accept-source-agreements'
-      );
+      lines.push('                & winget @wgArgs');
       lines.push('                if ($LASTEXITCODE -eq 0) {');
-      lines.push('                    Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('                    Write-Host "   [완료] $name" -ForegroundColor Green');
       lines.push('                } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
-      lines.push('                    Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('                    Write-Host "   [이미 설치됨] $name" -ForegroundColor DarkGray');
       lines.push('                } else {');
-      lines.push('                    Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('                    Write-Host "   [실패 -> 공식 페이지 열기] $name (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('                    $fallbackApps += $name');
+      lines.push('                    if ($url) { Start-Process $url }');
       lines.push('                }');
       lines.push('            }');
+      lines.push('        } elseif ($LASTEXITCODE -in @(-1978335215, -1978335212, -2145844844)) {');
+      lines.push('            $reason = switch ($LASTEXITCODE) {');
+      lines.push('                -1978335215 { "설치 파일 해시 불일치 (관리자 권한 우회 불가)" }');
+      lines.push('                -1978335212 { "winget 저장소에서 패키지를 찾을 수 없음" }');
+      lines.push('                -2145844844 { "다운로드 서버 404 오류" }');
+      lines.push('            }');
+      lines.push('            Write-Host "   [공식 페이지 열기] $name - $reason" -ForegroundColor Yellow');
+      lines.push('            $fallbackApps += $name');
+      lines.push('            if ($url) { Start-Process $url }');
       lines.push('        } else {');
-      lines.push('            Write-Host "   [재시도] 기본 모드로 재설치 시도: $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Yellow');
-      lines.push(
-        '            winget install --id $id -e --source winget --accept-package-agreements --accept-source-agreements'
-      );
+      lines.push('            Write-Host "   [재시도] 기본 모드로 재설치 시도: $name (종료 코드: $LASTEXITCODE)" -ForegroundColor Yellow');
+      lines.push('            & winget @wgArgs');
       lines.push('            if ($LASTEXITCODE -eq 0) {');
-      lines.push('                Write-Host "   [완료] $id" -ForegroundColor Green');
+      lines.push('                Write-Host "   [완료] $name" -ForegroundColor Green');
       lines.push('            } elseif ($LASTEXITCODE -in $alreadyInstalledCodes) {');
-      lines.push('                Write-Host "   [이미 설치됨] $id" -ForegroundColor DarkGray');
+      lines.push('                Write-Host "   [이미 설치됨] $name" -ForegroundColor DarkGray');
       lines.push('            } else {');
-      lines.push('                Write-Host "   [실패] $id (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('                Write-Host "   [실패 -> 공식 페이지 열기] $name (종료 코드: $LASTEXITCODE)" -ForegroundColor Red');
+      lines.push('                $fallbackApps += $name');
+      lines.push('                if ($url) { Start-Process $url }');
       lines.push('            }');
       lines.push('        }');
+      lines.push('    }');
+      lines.push('    if ($fallbackApps.Count -gt 0) {');
+      lines.push('        Write-Host ""');
+      lines.push('        Write-Host ">> 아래 앱은 winget 설치 불가로 공식 다운로드 페이지를 자동으로 열었습니다:" -ForegroundColor Yellow');
+      lines.push('        $fallbackApps | ForEach-Object { Write-Host "   - $_" -ForegroundColor Yellow }');
       lines.push('    }');
       lines.push('} else {');
       lines.push('    Write-Host "[오류] winget을 실행할 수 없습니다. App Installer를 최신 버전으로 설치한 뒤 다시 실행해 주세요." -ForegroundColor Red');
@@ -3231,6 +3287,7 @@ export default function App() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     triggerToast('how-to-setting-my-windows.ps1 파일이 저장되었습니다.');
+    setShowPs1GuideModal(true);
   }, [generatedScript, totalSelectedCount, includeActivation, triggerToast]);
 
   const handleShareLink = useCallback(async () => {
@@ -4272,6 +4329,145 @@ export default function App() {
               >
                 <IconCopy className="h-3.5 w-3.5" />
                 <span>명령어 복사</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: .ps1 파일 실행 전 PowerShell 실행 정책 안내 */}
+      {showPs1GuideModal && (
+        <div
+          onClick={() => setShowPs1GuideModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={
+              darkMode
+                ? 'w-full max-w-lg rounded-3xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl'
+                : 'w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl'
+            }
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <IconTerminal className="h-5 w-5 text-[#0071e3]" />
+                <h3 className="text-lg font-bold tracking-tight">.ps1 스크립트 실행 안내</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPs1GuideModal(false)}
+                aria-label="안내 창 닫기"
+                className={
+                  darkMode
+                    ? 'flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:text-white'
+                    : 'flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f5f7] text-zinc-500 hover:text-black'
+                }
+              >
+                <IconX className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p
+              className={
+                darkMode
+                  ? 'mt-2.5 text-xs leading-relaxed text-zinc-400'
+                  : 'mt-2.5 text-xs leading-relaxed text-zinc-500'
+              }
+            >
+              Windows 기본 보안 정책으로 인해 <code className="font-mono font-semibold">.ps1</code> 파일을
+              바로 실행하면 <span className="font-semibold text-rose-500">UnauthorizedAccess</span> 오류가
+              발생할 수 있습니다. <strong>PowerShell (관리자 권한)</strong>에서 아래 순서대로 실행해 주세요.
+            </p>
+
+            <div className="mt-4 space-y-3">
+              {/* Step 1 */}
+              <div>
+                <p className="mb-1.5 text-xs font-semibold">
+                  1. 스크립트 실행 권한 허용 (최초 1회)
+                </p>
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#111113] p-3.5 font-mono text-xs text-emerald-400">
+                  <code className="truncate">{CONFIG.ps1PolicyCmd}</code>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText(CONFIG.ps1PolicyCmd, '실행 정책 허용 명령어가 복사되었습니다.')
+                    }
+                    className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-zinc-200"
+                  >
+                    복사
+                  </button>
+                </div>
+              </div>
+
+              {/* Step 2 */}
+              <div>
+                <p className="mb-1.5 text-xs font-semibold">
+                  2. 다운로드한 스크립트 실행
+                </p>
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#111113] p-3.5 font-mono text-xs text-zinc-200">
+                  <code className="truncate">
+                    {'cd "$env:USERPROFILE\\Downloads"; .\\how-to-setting-my-windows.ps1'}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText(
+                        'cd "$env:USERPROFILE\\Downloads"; .\\how-to-setting-my-windows.ps1',
+                        '스크립트 실행 명령어가 복사되었습니다.'
+                      )
+                    }
+                    className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-black hover:bg-zinc-200"
+                  >
+                    복사
+                  </button>
+                </div>
+              </div>
+
+              {/* One-time bypass tip */}
+              <div
+                className={
+                  darkMode
+                    ? 'rounded-2xl border border-zinc-800 bg-zinc-950/70 p-3.5'
+                    : 'rounded-2xl border border-zinc-200/80 bg-[#f5f5f7] p-3.5'
+                }
+              >
+                <p
+                  className={
+                    darkMode
+                      ? 'mb-1.5 text-[11px] font-semibold text-zinc-300'
+                      : 'mb-1.5 text-[11px] font-semibold text-zinc-700'
+                  }
+                >
+                  팁: 실행 정책을 변경하지 않고 1회만 바로 실행하기
+                </p>
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#111113] px-3 py-2.5 font-mono text-[11px] text-sky-400">
+                  <code className="truncate">
+                    {'powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\how-to-setting-my-windows.ps1"'}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText(
+                        'powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\how-to-setting-my-windows.ps1"',
+                        '1회 우회 실행 명령어가 복사되었습니다.'
+                      )
+                    }
+                    className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/25"
+                  >
+                    복사
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowPs1GuideModal(false)}
+                className="rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0077ed]"
+              >
+                확인
               </button>
             </div>
           </div>
