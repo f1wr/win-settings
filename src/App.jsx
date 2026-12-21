@@ -527,10 +527,8 @@ const RAW_APPS = [
     id: 'spotify',
     category: 'media',
     name: 'Spotify',
-    type: 'winget',
-    wingetId: 'Spotify.Spotify',
-    noAdmin: true,
-    url: 'https://open.spotify.com/',
+    type: 'direct',
+    url: 'https://open.spotify.com/download',
     icons: [
       'https://api.iconify.design/logos/spotify-icon.svg',
       'https://cdn.simpleicons.org/spotify'
@@ -2922,6 +2920,7 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showActivationModal, showScriptModal, showPs1GuideModal, activePage]);
+
   const toggleApp = useCallback((id) => {
     setActivePreset(null);
     setSelectedApps((prev) => {
