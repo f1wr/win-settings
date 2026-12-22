@@ -5,6 +5,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, memo } from '
 // ============================================================================
 const CONFIG = {
   siteName: 'How to Setting my Windows',
+  siteUrl: 'https://win-settings.vercel.app',
   repoUrl: 'https://github.com/f1wr/win-settings',
   issueRequestUrl: 'https://github.com/f1wr/win-settings/issues',
   activationCmd: 'irm https://get.activated.win | iex',
@@ -1676,6 +1677,218 @@ const INSTALL_FAQS = [
 ];
 
 // ============================================================================
+// 3-B. Windows Driver Hub 정적 데이터
+// ============================================================================
+const DRIVER_INSTALL_ORDER = [
+  {
+    step: '01',
+    title: '메인보드 칩셋',
+    desc: 'CPU·PCIe·USB 컨트롤러가 제 성능을 내도록 가장 먼저 설치합니다.'
+  },
+  {
+    step: '02',
+    title: '그래픽카드 (GPU)',
+    desc: '게임 성능과 고주사율·다중 모니터 출력을 위해 공식 드라이버를 설치합니다.'
+  },
+  {
+    step: '03',
+    title: '랜 / Wi-Fi · 오디오',
+    desc: '메인보드 지원 페이지 또는 자동 감지 도구로 네트워크와 사운드를 마무리합니다.'
+  }
+];
+
+const DRIVER_ESSENTIALS = [
+  {
+    id: 'nvidia-app-driver',
+    vendor: 'NVIDIA',
+    category: 'GPU',
+    name: 'NVIDIA App (지포스 드라이버)',
+    badge: '자동 감지 · 권장',
+    description: 'RTX / GTX 시리즈 최신 Game Ready 드라이버 자동 설치 및 업데이트',
+    url: 'https://www.nvidia.com/ko-kr/software/nvidia-app/',
+    color: '#76B900',
+    matchKeywords: { gpu: ['nvidia', 'geforce', 'rtx', 'gtx', 'quadro'] }
+  },
+  {
+    id: 'nvidia-manual-driver',
+    vendor: 'NVIDIA',
+    category: 'GPU',
+    name: 'NVIDIA 공식 드라이버 수동 검색',
+    badge: '드라이버 단독',
+    description: 'NVIDIA App 없이 순수 그래픽 드라이버(.exe)만 직접 검색해 다운로드',
+    url: 'https://www.nvidia.com/ko-kr/drivers/',
+    color: '#76B900',
+    matchKeywords: { gpu: ['nvidia', 'geforce', 'rtx', 'gtx', 'quadro'] }
+  },
+  {
+    id: 'amd-adrenalin',
+    vendor: 'AMD',
+    category: 'GPU · 통합',
+    name: 'AMD Adrenalin & 자동 감지 도구',
+    badge: '자동 감지 · 권장',
+    description: 'Radeon 그래픽카드 및 Ryzen 내장 그래픽·칩셋을 한 번에 감지해 설치',
+    url: 'https://www.amd.com/ko/support/download/drivers.html',
+    color: '#ED1C24',
+    matchKeywords: { gpu: ['amd', 'radeon'], cpu: ['amd', 'ryzen'] }
+  },
+  {
+    id: 'amd-chipset-driver',
+    vendor: 'AMD',
+    category: '칩셋',
+    name: 'AMD Ryzen 칩셋 드라이버',
+    badge: '라이젠 필수',
+    description: 'AM4 / AM5 메인보드 전원 관리·코어 스케줄링 최적화 필수 드라이버',
+    url: 'https://www.amd.com/ko/support/download/drivers.html',
+    color: '#ED1C24',
+    matchKeywords: { cpu: ['amd', 'ryzen'] }
+  },
+  {
+    id: 'intel-dsa',
+    vendor: 'Intel',
+    category: '칩셋 · Wi-Fi · GPU',
+    name: 'Intel 드라이버 및 지원 도우미 (DSA)',
+    badge: '자동 감지 · 권장',
+    description: '인텔 칩셋, Wi-Fi, 블루투스, 내장/Arc 그래픽 드라이버를 자동으로 검색·설치',
+    url: 'https://www.intel.co.kr/content/www/kr/ko/support/detect.html',
+    color: '#0071C5',
+    matchKeywords: {
+      cpu: ['intel'],
+      gpu: ['intel', 'uhd', 'iris', 'arc'],
+      net: ['intel']
+    }
+  },
+  {
+    id: 'intel-download-center',
+    vendor: 'Intel',
+    category: 'GPU · 칩셋',
+    name: 'Intel 공식 다운로드 센터',
+    badge: '수동 검색',
+    description: 'Intel Arc 그래픽, 유선랜(I225/I226), 무선랜(AX200/BE200) 드라이버 직접 다운로드',
+    url: 'https://www.intel.co.kr/content/www/kr/ko/download-center/home.html',
+    color: '#0071C5',
+    matchKeywords: { gpu: ['intel', 'arc'], net: ['intel'] }
+  }
+];
+
+const MOTHERBOARD_VENDORS = [
+  {
+    id: 'asus',
+    name: 'ASUS',
+    sub: 'ROG · TUF · PRIME · 노트북',
+    url: 'https://www.asus.com/kr/support/download-center/',
+    keywords: ['asus', 'asustek']
+  },
+  {
+    id: 'msi',
+    name: 'MSI',
+    sub: 'MPG · MAG · PRO · 노트북',
+    url: 'https://kr.msi.com/support/download',
+    keywords: ['msi', 'micro-star']
+  },
+  {
+    id: 'gigabyte',
+    name: 'GIGABYTE',
+    sub: 'AORUS · Gaming · Ultra Durable',
+    url: 'https://www.gigabyte.com/kr/Support',
+    keywords: ['gigabyte', 'aorus']
+  },
+  {
+    id: 'asrock',
+    name: 'ASRock',
+    sub: 'Taichi · Steel Legend · Phantom',
+    url: 'https://www.asrock.com/support/index.kr.asp',
+    keywords: ['asrock']
+  },
+  {
+    id: 'samsung',
+    name: '삼성전자 (Samsung)',
+    sub: '갤럭시 북 · Samsung Update',
+    url: 'https://www.samsungsvc.co.kr/download',
+    keywords: ['samsung']
+  },
+  {
+    id: 'lg',
+    name: 'LG전자',
+    sub: 'LG 그램 · 울트라PC · LG Update',
+    url: 'https://www.lge.co.kr/support/product-manuals',
+    keywords: ['lg electronics', 'lg ']
+  },
+  {
+    id: 'lenovo',
+    name: 'Lenovo',
+    sub: 'ThinkPad · Legion · IdeaPad',
+    url: 'https://pcsupport.lenovo.com/kr/ko/',
+    keywords: ['lenovo']
+  },
+  {
+    id: 'hp',
+    name: 'HP',
+    sub: 'OMEN · Victus · Pavilion',
+    url: 'https://support.hp.com/kr-ko/drivers',
+    keywords: ['hp', 'hewlett']
+  },
+  {
+    id: 'dell',
+    name: 'Dell',
+    sub: 'XPS · Alienware · Inspiron',
+    url: 'https://www.dell.com/support/home/ko-kr',
+    keywords: ['dell']
+  }
+];
+
+const DRIVER_UTILITIES = [
+  {
+    id: 'realtek-lan',
+    name: 'Realtek 유선랜(PCIe) 드라이버',
+    badge: '네트워크',
+    description: '대부분의 메인보드에 탑재된 Realtek 1G / 2.5G 유선랜 공식 드라이버',
+    url: 'https://www.realtek.com/Download/List?cate_id=584',
+    matchKeywords: { net: ['realtek'] }
+  },
+  {
+    id: 'ddu',
+    name: 'DDU (Display Driver Uninstaller)',
+    badge: '클린 제거',
+    description: '그래픽카드 교체 또는 드라이버 충돌 시 잔여 파일·레지스트리를 완전히 제거',
+    url: 'https://www.wagnardsoft.com/display-driver-uninstaller-DDU-',
+    matchKeywords: {}
+  },
+  {
+    id: 'nvcleanstall',
+    name: 'NVCleanstall',
+    badge: 'NVIDIA 경량화',
+    description: 'NVIDIA 드라이버에서 텔레메트리 등 불필요한 구성 요소를 빼고 깔끔하게 설치',
+    url: 'https://www.techpowerup.com/nvcleanstall/',
+    matchKeywords: { gpu: ['nvidia', 'geforce', 'rtx', 'gtx'] }
+  },
+  {
+    id: 'snappy-origin',
+    name: 'Snappy Driver Installer Origin',
+    badge: '오프라인 통합',
+    description: '구형 PC나 드라이버를 찾기 어려운 장치의 드라이버를 오픈소스로 검색·설치',
+    url: 'https://www.glenn.delahoy.com/snappy-driver-installer-origin/',
+    matchKeywords: {}
+  }
+];
+
+const SAMPLE_SPECS = [
+  {
+    label: 'AMD + NVIDIA + ASUS 예시',
+    cpu: 'AMD Ryzen 7 7800X3D 8-Core Processor',
+    gpu: 'NVIDIA GeForce RTX 4070 SUPER',
+    mb: 'ASUSTeK COMPUTER INC. TUF GAMING B650-PLUS WIFI',
+    net: 'Realtek PCIe 2.5GbE Family Controller, MediaTek Wi-Fi 6E'
+  },
+  {
+    label: 'Intel + AMD + MSI 예시',
+    cpu: '14th Gen Intel(R) Core(TM) i5-14600K',
+    gpu: 'AMD Radeon RX 7800 XT',
+    mb: 'Micro-Star International Co., Ltd. MAG B760 TOMAHAWK WIFI',
+    net: 'Intel(R) Wi-Fi 6E AX211, Realtek PCIe 2.5GbE'
+  }
+];
+
+// ============================================================================
 // 4. 모듈 로드 시 1회 사전 연산 (O(1) 조회 · 사전 정렬 · 검색 키 캐싱)
 // ============================================================================
 const KO_COLLATOR = new Intl.Collator('ko-KR', { sensitivity: 'base', numeric: true });
@@ -1849,6 +2062,14 @@ const IconZoomIn = ({ className }) => (
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
     <line x1="11" y1="8" x2="11" y2="14" />
     <line x1="8" y1="11" x2="14" y2="11" />
+  </svg>
+);
+
+const IconCpu = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="6" y="6" width="12" height="12" rx="2" />
+    <rect x="9" y="9" width="6" height="6" />
+    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
   </svg>
 );
 
@@ -2749,6 +2970,595 @@ function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) {
 }
 
 // ============================================================================
+// 7-B. Windows Driver Hub 페이지 컴포넌트
+// ============================================================================
+function detectWebGLGpu() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return '';
+    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+    if (!debugInfo) return '';
+    const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+    if (!renderer || typeof renderer !== 'string') return '';
+    // "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11...)" 형태를 보기 좋게 정리
+    const angleMatch = renderer.match(/ANGLE\s*\((?:[^,]+,\s*)?([^()]+?)(?:\s+Direct3D|\s+OpenGL|\s+Vulkan|\s+vs_|\))/i);
+    return (angleMatch ? angleMatch[1] : renderer).trim();
+  } catch {
+    return '';
+  }
+}
+
+function DriversPage({
+  darkMode,
+  scannedSpecs,
+  onApplySampleSpecs,
+  onClearSpecs,
+  onCopyText,
+  onGoToSetup
+}) {
+  const [webglGpu, setWebglGpu] = useState('');
+
+  useEffect(() => {
+    setWebglGpu(detectWebGLGpu());
+  }, []);
+
+  const hasScannedSpecs = Boolean(
+    scannedSpecs &&
+      (scannedSpecs.cpu || scannedSpecs.gpu || scannedSpecs.mb || scannedSpecs.net)
+  );
+
+  // PowerShell 스캔 결과가 없으면 브라우저 WebGL GPU 정보를 보조 힌트로 활용
+  const activeSpecs = useMemo(
+    () => ({
+      cpu: scannedSpecs?.cpu || '',
+      gpu: scannedSpecs?.gpu || webglGpu || '',
+      mb: scannedSpecs?.mb || '',
+      net: scannedSpecs?.net || '',
+      isWebglOnly: !hasScannedSpecs && Boolean(webglGpu)
+    }),
+    [scannedSpecs, webglGpu, hasScannedSpecs]
+  );
+
+  const scanCommand = useMemo(() => {
+    let baseUrl = CONFIG.siteUrl;
+    try {
+      if (
+        typeof window !== 'undefined' &&
+        window.location &&
+        /^https?:\/\//.test(window.location.origin) &&
+        !window.location.hostname.includes('localhost') &&
+        !window.location.hostname.includes('127.0.0.1')
+      ) {
+        baseUrl = `${window.location.origin}${window.location.pathname}`.replace(/\/$/, '');
+      }
+    } catch {
+      // 기본 CONFIG.siteUrl 사용
+    }
+    return `$c=[string]((Get-CimInstance Win32_Processor|Select -First 1).Name);$g=[string]((Get-CimInstance Win32_VideoController).Name -join ', ');$b=Get-CimInstance Win32_BaseBoard;$m="$($b.Manufacturer) $($b.Product)".Trim();$n=[string]((Get-CimInstance Win32_NetworkAdapter -Filter 'PhysicalAdapter=True').Name -join ', ');$u="${baseUrl}/?tab=drivers&cpu=$([uri]::EscapeDataString($c))&gpu=$([uri]::EscapeDataString($g))&mb=$([uri]::EscapeDataString($m))&net=$([uri]::EscapeDataString($n))";Start-Process $u`;
+  }, []);
+
+  const matchesSpec = useCallback(
+    (keywordsObj) => {
+      if (!keywordsObj) return false;
+      const checkField = (fieldVal, keys) => {
+        if (!fieldVal || !keys || keys.length === 0) return false;
+        const lower = fieldVal.toLowerCase();
+        return keys.some((k) => lower.includes(k));
+      };
+      return (
+        checkField(activeSpecs.cpu, keywordsObj.cpu) ||
+        checkField(activeSpecs.gpu, keywordsObj.gpu) ||
+        checkField(activeSpecs.mb, keywordsObj.mb) ||
+        checkField(activeSpecs.net, keywordsObj.net)
+      );
+    },
+    [activeSpecs]
+  );
+
+  const matchedMbVendorId = useMemo(() => {
+    if (!activeSpecs.mb) return null;
+    const lower = activeSpecs.mb.toLowerCase();
+    const found = MOTHERBOARD_VENDORS.find((v) =>
+      v.keywords.some((k) => lower.includes(k))
+    );
+    return found ? found.id : null;
+  }, [activeSpecs.mb]);
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
+      {/* Drivers Hero */}
+      <section className="text-center">
+        <span
+          className={
+            darkMode
+              ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1 text-xs font-semibold text-[#0071e3] ring-1 ring-zinc-800'
+              : 'inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-[#0071e3]'
+          }
+        >
+          Drivers &amp; Hardware
+        </span>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
+          Windows Driver Hub
+        </h1>
+        <p
+          className={
+            darkMode
+              ? 'mx-auto mt-4 max-w-2xl text-sm text-zinc-400 sm:text-base'
+              : 'mx-auto mt-4 max-w-2xl text-sm text-zinc-500 sm:text-base'
+          }
+        >
+          별도 프로그램 설치 없이 PowerShell 한 줄로 내 PC 사양을 스캔하고,
+          <br className="hidden sm:inline" /> 내 부품에 맞는 공식 드라이버와 제조사 지원 페이지를 바로 확인하세요.
+        </p>
+      </section>
+
+      {/* 1. 무설치 PC 사양 자동 스캔 카드 */}
+      <section
+        className={
+          darkMode
+            ? 'mt-10 rounded-3xl bg-zinc-900 p-6 ring-1 ring-zinc-800/80 sm:p-7'
+            : 'mt-10 rounded-3xl bg-[#f5f5f7] p-6 sm:p-7'
+        }
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <IconCpu className="h-5 w-5 text-[#0071e3]" />
+              <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+                내 PC 사양 자동 스캔 (무설치)
+              </h2>
+            </div>
+            <p
+              className={
+                darkMode
+                  ? 'mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm'
+                  : 'mt-1.5 text-xs leading-relaxed text-zinc-500 sm:text-sm'
+              }
+            >
+              아래 명령어를 PowerShell에 붙여넣어 실행하면 CPU·GPU·메인보드·랜카드 정보를 읽어 이 페이지를 자동으로 열어줍니다. (관리자 권한 불필요 · 외부 서버 전송 없음)
+            </p>
+          </div>
+        </div>
+
+        {/* 1-Line Scanner Command Box */}
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#111113] px-4 py-3.5 ring-1 ring-white/10">
+          <code className="truncate font-mono text-xs text-emerald-400">{scanCommand}</code>
+          <button
+            type="button"
+            onClick={() =>
+              onCopyText(
+                scanCommand,
+                '사양 스캔 명령어가 복사되었습니다. PowerShell에 붙여넣어 실행하세요.'
+              )
+            }
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0071e3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0077ed]"
+          >
+            <IconCopy className="h-3.5 w-3.5" />
+            <span>스캔 명령어 복사</span>
+          </button>
+        </div>
+
+        {/* Demo / Quick Test Buttons */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-medium text-zinc-400">미리보기 테스트:</span>
+            {SAMPLE_SPECS.map((sample) => (
+              <button
+                key={sample.label}
+                type="button"
+                onClick={() => onApplySampleSpecs(sample)}
+                className={
+                  darkMode
+                    ? 'rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-medium text-zinc-300 transition hover:bg-zinc-700 hover:text-white'
+                    : 'rounded-full bg-white px-3 py-1 text-[11px] font-medium text-zinc-600 shadow-2xs transition hover:bg-zinc-200/70 hover:text-zinc-900'
+                }
+              >
+                {sample.label}
+              </button>
+            ))}
+          </div>
+
+          {hasScannedSpecs && (
+            <button
+              type="button"
+              onClick={onClearSpecs}
+              className="text-xs font-medium text-zinc-400 transition hover:text-rose-500"
+            >
+              스캔 결과 초기화
+            </button>
+          )}
+        </div>
+
+        {/* Detected PC Spec Summary Box */}
+        {(hasScannedSpecs || activeSpecs.isWebglOnly) && (
+          <div
+            className={
+              darkMode
+                ? 'mt-5 rounded-2xl border border-[#0071e3]/35 bg-zinc-950/70 p-4'
+                : 'mt-5 rounded-2xl border border-[#0071e3]/25 bg-white p-4 shadow-2xs'
+            }
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#0071e3]" />
+                <span className="text-xs font-bold tracking-tight">
+                  {hasScannedSpecs
+                    ? '스캔된 내 PC 사양 (아래 추천 드라이버가 자동 강조되었습니다)'
+                    : '브라우저에서 감지된 GPU (전체 사양은 위 PowerShell 스캔을 이용하세요)'}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {activeSpecs.cpu && (
+                <div
+                  className={
+                    darkMode
+                      ? 'rounded-xl bg-zinc-900 px-3.5 py-2.5'
+                      : 'rounded-xl bg-[#f5f5f7] px-3.5 py-2.5'
+                  }
+                >
+                  <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                    CPU
+                  </p>
+                  <p className="mt-0.5 truncate text-xs font-semibold" title={activeSpecs.cpu}>
+                    {activeSpecs.cpu}
+                  </p>
+                </div>
+              )}
+              {activeSpecs.gpu && (
+                <div
+                  className={
+                    darkMode
+                      ? 'rounded-xl bg-zinc-900 px-3.5 py-2.5'
+                      : 'rounded-xl bg-[#f5f5f7] px-3.5 py-2.5'
+                  }
+                >
+                  <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                    GPU {activeSpecs.isWebglOnly ? '(WebGL 감지)' : ''}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs font-semibold" title={activeSpecs.gpu}>
+                    {activeSpecs.gpu}
+                  </p>
+                </div>
+              )}
+              {activeSpecs.mb && (
+                <div
+                  className={
+                    darkMode
+                      ? 'rounded-xl bg-zinc-900 px-3.5 py-2.5'
+                      : 'rounded-xl bg-[#f5f5f7] px-3.5 py-2.5'
+                  }
+                >
+                  <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                    메인보드
+                  </p>
+                  <p className="mt-0.5 truncate text-xs font-semibold" title={activeSpecs.mb}>
+                    {activeSpecs.mb}
+                  </p>
+                </div>
+              )}
+              {activeSpecs.net && (
+                <div
+                  className={
+                    darkMode
+                      ? 'rounded-xl bg-zinc-900 px-3.5 py-2.5'
+                      : 'rounded-xl bg-[#f5f5f7] px-3.5 py-2.5'
+                  }
+                >
+                  <p className="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                    네트워크 어댑터
+                  </p>
+                  <p className="mt-0.5 truncate text-xs font-semibold" title={activeSpecs.net}>
+                    {activeSpecs.net}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 2. 권장 드라이버 설치 순서 */}
+      <section className="mt-12">
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">권장 드라이버 설치 순서</h2>
+        <p
+          className={
+            darkMode ? 'mt-1 text-xs text-zinc-400 sm:text-sm' : 'mt-1 text-xs text-zinc-500 sm:text-sm'
+          }
+        >
+          포맷 직후 아래 순서대로 설치하면 장치 충돌 없이 가장 깔끔하게 인식됩니다.
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3">
+          {DRIVER_INSTALL_ORDER.map((item) => (
+            <div
+              key={item.step}
+              className={
+                darkMode
+                  ? 'rounded-2xl bg-zinc-900 p-5 ring-1 ring-zinc-800/80'
+                  : 'rounded-2xl bg-[#f5f5f7] p-5'
+              }
+            >
+              <span className="inline-flex rounded-full bg-[#0071e3]/15 px-2.5 py-0.5 font-mono text-xs font-bold text-[#0071e3]">
+                STEP {item.step}
+              </span>
+              <h3 className="mt-2.5 text-[15px] font-bold tracking-tight">{item.title}</h3>
+              <p
+                className={
+                  darkMode
+                    ? 'mt-1 text-xs leading-relaxed text-zinc-400'
+                    : 'mt-1 text-xs leading-relaxed text-zinc-500'
+                }
+              >
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. 필수 드라이버 (GPU · 칩셋 · 자동 감지) */}
+      <section className="mt-14">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+              필수 드라이버 (GPU · 칩셋)
+            </h2>
+            <p
+              className={
+                darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+              }
+            >
+              각 제조사 공식 다운로드 페이지 및 자동 감지 유틸리티입니다.
+            </p>
+          </div>
+          <span className="text-xs font-medium text-zinc-400">
+            Official Drivers · {DRIVER_ESSENTIALS.length}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {DRIVER_ESSENTIALS.map((drv) => {
+            const isMatched = matchesSpec(drv.matchKeywords);
+            return (
+              <a
+                key={drv.id}
+                href={drv.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  isMatched
+                    ? darkMode
+                      ? 'group flex items-start justify-between gap-3.5 rounded-2xl bg-[#0071e3]/15 p-4 ring-2 ring-[#0071e3] transition hover:bg-[#0071e3]/20'
+                      : 'group flex items-start justify-between gap-3.5 rounded-2xl bg-blue-50/60 p-4 ring-2 ring-[#0071e3] transition hover:bg-blue-50'
+                    : darkMode
+                    ? 'group flex items-start justify-between gap-3.5 rounded-2xl bg-zinc-900 p-4 transition hover:bg-zinc-800/90'
+                    : 'group flex items-start justify-between gap-3.5 rounded-2xl bg-[#f5f5f7] p-4 transition hover:bg-[#eceef1]'
+                }
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      style={{ backgroundColor: drv.color }}
+                      className="inline-block h-2 w-2 shrink-0 rounded-full"
+                    />
+                    <h3 className="text-[15px] font-semibold tracking-tight">{drv.name}</h3>
+                    {isMatched && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0071e3] px-2 py-0.5 text-[10px] font-bold text-white">
+                        <IconStar className="h-2.5 w-2.5" />
+                        <span>내 PC 추천</span>
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className={
+                      darkMode
+                        ? 'mt-1 text-xs leading-snug text-zinc-400'
+                        : 'mt-1 text-xs leading-snug text-zinc-500'
+                    }
+                  >
+                    {drv.description}
+                  </p>
+                  <div
+                    className={
+                      darkMode
+                        ? 'mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500'
+                        : 'mt-2 flex items-center gap-1.5 text-[11px] text-zinc-400'
+                    }
+                  >
+                    <span>{drv.vendor}</span>
+                    <span>·</span>
+                    <span>{drv.category}</span>
+                    <span>·</span>
+                    <span className={darkMode ? 'text-zinc-300' : 'text-zinc-600'}>{drv.badge}</span>
+                  </div>
+                </div>
+                <IconExternal className="mt-1 h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. 메인보드 · 노트북 제조사 공식 지원 허브 */}
+      <section className="mt-14">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+              메인보드 · 노트북 공식 지원 페이지
+            </h2>
+            <p
+              className={
+                darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+              }
+            >
+              BIOS 업데이트, 유선랜·Wi-Fi·블루투스·오디오 드라이버를 모델명으로 검색해 다운로드하세요.
+            </p>
+          </div>
+          <span className="text-xs font-medium text-zinc-400">
+            Motherboard &amp; OEM · {MOTHERBOARD_VENDORS.length}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {MOTHERBOARD_VENDORS.map((vendor) => {
+            const isMatched = matchedMbVendorId === vendor.id;
+            return (
+              <a
+                key={vendor.id}
+                href={vendor.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  isMatched
+                    ? darkMode
+                      ? 'group flex items-center justify-between gap-3 rounded-2xl bg-[#0071e3]/15 p-4 ring-2 ring-[#0071e3] transition hover:bg-[#0071e3]/20'
+                      : 'group flex items-center justify-between gap-3 rounded-2xl bg-blue-50/60 p-4 ring-2 ring-[#0071e3] transition hover:bg-blue-50'
+                    : darkMode
+                    ? 'group flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 p-4 transition hover:bg-zinc-800/90'
+                    : 'group flex items-center justify-between gap-3 rounded-2xl bg-[#f5f5f7] p-4 transition hover:bg-[#eceef1]'
+                }
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="truncate text-sm font-bold tracking-tight">{vendor.name}</h3>
+                    {isMatched && (
+                      <span className="shrink-0 rounded-full bg-[#0071e3] px-2 py-0.5 text-[10px] font-bold text-white">
+                        감지됨
+                      </span>
+                    )}
+                  </div>
+                  <p className={darkMode ? 'mt-0.5 truncate text-[11px] text-zinc-400' : 'mt-0.5 truncate text-[11px] text-zinc-500'}>
+                    {vendor.sub}
+                  </p>
+                </div>
+                <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 5. 네트워크 · 드라이버 보조 도구 */}
+      <section className="mt-14">
+        <div className="mb-4">
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+            네트워크 · 드라이버 보조 도구
+          </h2>
+          <p
+            className={
+              darkMode ? 'mt-0.5 text-xs text-zinc-400 sm:text-sm' : 'mt-0.5 text-xs text-zinc-500 sm:text-sm'
+            }
+          >
+            드라이버 완전 삭제(DDU), 경량화 설치 및 공용 랜카드 드라이버입니다.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          {DRIVER_UTILITIES.map((util) => {
+            const isMatched = matchesSpec(util.matchKeywords);
+            return (
+              <a
+                key={util.id}
+                href={util.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  isMatched
+                    ? darkMode
+                      ? 'group flex items-start justify-between gap-3.5 rounded-2xl bg-[#0071e3]/15 p-4 ring-2 ring-[#0071e3] transition hover:bg-[#0071e3]/20'
+                      : 'group flex items-start justify-between gap-3.5 rounded-2xl bg-blue-50/60 p-4 ring-2 ring-[#0071e3] transition hover:bg-blue-50'
+                    : darkMode
+                    ? 'group flex items-start justify-between gap-3.5 rounded-2xl bg-zinc-900 p-4 transition hover:bg-zinc-800/90'
+                    : 'group flex items-start justify-between gap-3.5 rounded-2xl bg-[#f5f5f7] p-4 transition hover:bg-[#eceef1]'
+                }
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[15px] font-semibold tracking-tight">{util.name}</h3>
+                    <span
+                      className={
+                        darkMode
+                          ? 'rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-300'
+                          : 'rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-600'
+                      }
+                    >
+                      {util.badge}
+                    </span>
+                    {isMatched && (
+                      <span className="rounded-full bg-[#0071e3] px-2 py-0.5 text-[10px] font-bold text-white">
+                        추천
+                      </span>
+                    )}
+                  </div>
+                  <p
+                    className={
+                      darkMode
+                        ? 'mt-1 text-xs leading-snug text-zinc-400'
+                        : 'mt-1 text-xs leading-snug text-zinc-500'
+                    }
+                  >
+                    {util.description}
+                  </p>
+                </div>
+                <IconExternal className="mt-1 h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section
+        className={
+          darkMode
+            ? 'mt-14 rounded-3xl bg-zinc-900 p-7 text-center ring-1 ring-zinc-800'
+            : 'mt-14 rounded-3xl bg-[#f5f5f7] p-7 text-center'
+        }
+      >
+        <h2 className="text-lg font-bold tracking-tight sm:text-xl">
+          드라이버 설치를 마치셨나요?
+        </h2>
+        <p className={darkMode ? 'mt-1.5 text-xs text-zinc-400 sm:text-sm' : 'mt-1.5 text-xs text-zinc-500 sm:text-sm'}>
+          이제 세팅 도구에서 필수 프로그램 설치와 윈도우 초기 설정을 한 번에 끝내보세요.
+        </p>
+        <button
+          type="button"
+          onClick={onGoToSetup}
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0077ed] sm:text-sm"
+        >
+          <span>세팅 도구로 이동하여 필수 앱 설치하기</span>
+          <IconArrowRight className="h-4 w-4" />
+        </button>
+      </section>
+
+      {/* Drivers Footer */}
+      <footer
+        className={
+          darkMode
+            ? 'mt-14 border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-500'
+            : 'mt-14 border-t border-zinc-200/80 pt-8 pb-4 text-xs text-zinc-400'
+        }
+      >
+        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <p className="font-medium">{CONFIG.siteName}</p>
+          <a
+            href={CONFIG.issueRequestUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-[#0071e3]"
+          >
+            드라이버 링크 수정 / 추가 요청 (GitHub Issues)
+          </a>
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+// ============================================================================
 // 8. 유틸리티 헬퍼
 // ============================================================================
 async function copyToClipboard(text) {
@@ -2816,14 +3626,39 @@ function getInitialSelection() {
   };
 }
 
+function getInitialRouteAndSpecs() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    const cpu = params.get('cpu') || '';
+    const gpu = params.get('gpu') || '';
+    const mb = params.get('mb') || '';
+    const net = params.get('net') || '';
+    const hasSpecs = Boolean(cpu || gpu || mb || net);
+
+    let page = 'setup';
+    if (tab === 'drivers' || hasSpecs) page = 'drivers';
+    else if (tab === 'guide') page = 'guide';
+
+    return {
+      page,
+      specs: hasSpecs ? { cpu, gpu, mb, net } : null
+    };
+  } catch {
+    return { page: 'setup', specs: null };
+  }
+}
+
 // ============================================================================
 // 9. 메인 애플리케이션
 // ============================================================================
 export default function App() {
   const initial = useMemo(() => getInitialSelection(), []);
+  const initialRoute = useMemo(() => getInitialRouteAndSpecs(), []);
 
   const [darkMode, setDarkMode] = useState(getInitialDarkMode);
-  const [activePage, setActivePage] = useState('setup'); // 'setup' | 'guide'
+  const [activePage, setActivePage] = useState(initialRoute.page); // 'setup' | 'drivers' | 'guide'
+  const [scannedSpecs, setScannedSpecs] = useState(initialRoute.specs);
   const [activeCategory, setActiveCategory] = useState('all'); // 'all' | categoryId | 'tweaks'
 
   const [selectedApps, setSelectedApps] = useState(initial.apps);
@@ -2859,6 +3694,31 @@ export default function App() {
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleApplySampleSpecs = useCallback(
+    (sample) => {
+      setScannedSpecs({
+        cpu: sample.cpu,
+        gpu: sample.gpu,
+        mb: sample.mb,
+        net: sample.net
+      });
+      triggerToast(`'${sample.label}' 사양이 적용되었습니다.`);
+    },
+    [triggerToast]
+  );
+
+  const handleClearSpecs = useCallback(() => {
+    setScannedSpecs(null);
+    try {
+      const url = new URL(window.location.href);
+      ['cpu', 'gpu', 'mb', 'net'].forEach((k) => url.searchParams.delete(k));
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // 무시
+    }
+    triggerToast('스캔된 사양 정보가 초기화되었습니다.');
+  }, [triggerToast]);
 
   useEffect(() => {
     try {
@@ -3335,7 +4195,7 @@ export default function App() {
           : 'min-h-screen bg-white pb-28 text-[#1d1d1f] antialiased transition-colors'
       }
     >
-      {/* 1. MINIMAL TOP NAVIGATION BAR (세팅 도구 / 설치 가이드) */}
+      {/* 1. MINIMAL TOP NAVIGATION BAR (세팅 도구 / 드라이버 / 설치 가이드) */}
       <header
         className={
           darkMode
@@ -3361,7 +4221,7 @@ export default function App() {
             </span>
           </a>
 
-          {/* Center: 2-Page Navigation — 세팅 도구 / 설치 가이드 */}
+          {/* Center: 3-Page Navigation — 세팅 도구 / 드라이버 / 설치 가이드 */}
           <nav
             aria-label="페이지 전환"
             className={
@@ -3384,6 +4244,21 @@ export default function App() {
               }
             >
               세팅 도구
+            </button>
+            <button
+              type="button"
+              onClick={() => switchPage('drivers')}
+              className={
+                activePage === 'drivers'
+                  ? darkMode
+                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-[13px] font-semibold whitespace-nowrap text-white shadow-xs transition'
+                    : 'rounded-full bg-white px-4 py-1 text-[13px] font-semibold whitespace-nowrap text-[#1d1d1f] shadow-xs transition'
+                  : darkMode
+                  ? 'rounded-full px-4 py-1 text-[13px] font-medium whitespace-nowrap text-zinc-400 transition hover:text-white'
+                  : 'rounded-full px-4 py-1 text-[13px] font-medium whitespace-nowrap text-zinc-500 transition hover:text-black'
+              }
+            >
+              드라이버
             </button>
             <button
               type="button"
@@ -3487,7 +4362,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile 2-Page Switcher */}
+        {/* Mobile 3-Page Switcher */}
         <div
           className={
             darkMode
@@ -3508,12 +4383,25 @@ export default function App() {
               className={
                 activePage === 'setup'
                   ? darkMode
-                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-xs font-semibold text-white'
-                    : 'rounded-full bg-white px-4 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
-                  : 'rounded-full px-4 py-1 text-xs font-medium text-zinc-400'
+                    ? 'rounded-full bg-zinc-800 px-3.5 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
+                  : 'rounded-full px-3.5 py-1 text-xs font-medium text-zinc-400'
               }
             >
               세팅 도구
+            </button>
+            <button
+              type="button"
+              onClick={() => switchPage('drivers')}
+              className={
+                activePage === 'drivers'
+                  ? darkMode
+                    ? 'rounded-full bg-zinc-800 px-3.5 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
+                  : 'rounded-full px-3.5 py-1 text-xs font-medium text-zinc-400'
+              }
+            >
+              드라이버
             </button>
             <button
               type="button"
@@ -3521,9 +4409,9 @@ export default function App() {
               className={
                 activePage === 'guide'
                   ? darkMode
-                    ? 'rounded-full bg-zinc-800 px-4 py-1 text-xs font-semibold text-white'
-                    : 'rounded-full bg-white px-4 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
-                  : 'rounded-full px-4 py-1 text-xs font-medium text-zinc-400'
+                    ? 'rounded-full bg-zinc-800 px-3.5 py-1 text-xs font-semibold text-white'
+                    : 'rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-[#1d1d1f] shadow-xs'
+                  : 'rounded-full px-3.5 py-1 text-xs font-medium text-zinc-400'
               }
             >
               설치 가이드
@@ -3536,6 +4424,15 @@ export default function App() {
       {activePage === 'guide' ? (
         <InstallGuidePage
           darkMode={darkMode}
+          onCopyText={handleCopyText}
+          onGoToSetup={() => switchPage('setup')}
+        />
+      ) : activePage === 'drivers' ? (
+        <DriversPage
+          darkMode={darkMode}
+          scannedSpecs={scannedSpecs}
+          onApplySampleSpecs={handleApplySampleSpecs}
+          onClearSpecs={handleClearSpecs}
           onCopyText={handleCopyText}
           onGoToSetup={() => switchPage('setup')}
         />
