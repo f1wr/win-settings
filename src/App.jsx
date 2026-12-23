@@ -846,34 +846,31 @@ export default function App() {
         <>
           {/* 2. HERO SECTION */}
           <section className="mx-auto max-w-4xl px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-12">
-            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-              Install apps &amp; tweaks
-              <br className="hidden sm:inline" /> on your new Windows.
-            </h1>
+            <h1 className="sr-only">Install apps on your new Windows.</h1>
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-3 text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+              <span>Install</span>
 
-            {/* 선택한 앱 칩 (접근성: h1 밖으로 분리) */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               {selectedAppList.length === 0 ? (
                 <button
                   type="button"
                   onClick={() => scrollToSection('apps')}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-[#0071e3] bg-[#0071e3]/5 px-4 py-1.5 text-sm font-bold text-[#0071e3] transition hover:bg-[#0071e3]/10"
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-[#0071e3] bg-[#0071e3]/5 px-5 py-1.5 text-xl font-bold text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:text-3xl"
                 >
-                  <IconPlus className="h-4 w-4" />
+                  <IconPlus className="h-5 w-5 sm:h-6 sm:w-6" />
                   <span>앱 선택하기</span>
                 </button>
               ) : (
                 <>
-                  {selectedAppList.slice(0, 6).map((app) => (
+                  {selectedAppList.slice(0, 5).map((app) => (
                     <span
                       key={app.id}
                       className={
                         darkMode
-                          ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-800 py-1 pr-2 pl-1.5 text-xs font-semibold text-white'
-                          : 'inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] py-1 pr-2 pl-1.5 text-xs font-semibold text-[#1d1d1f]'
+                          ? 'inline-flex items-center gap-2 rounded-full bg-zinc-800 py-1.5 pr-3 pl-2 text-lg font-bold text-white sm:text-2xl'
+                          : 'inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] py-1.5 pr-3 pl-2 text-lg font-bold text-[#1d1d1f] sm:text-2xl'
                       }
                     >
-                      <AppIcon app={app} size="xs" />
+                      <AppIcon app={app} size="sm" />
                       <span>{app.name}</span>
                       <button
                         type="button"
@@ -881,36 +878,42 @@ export default function App() {
                         aria-label={`${app.name} 선택 해제`}
                         className={
                           darkMode
-                            ? 'flex h-5 w-5 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-white'
-                            : 'flex h-5 w-5 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200 hover:text-zinc-900'
+                            ? 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-white'
+                            : 'ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-200 hover:text-zinc-800'
                         }
                       >
-                        <IconX className="h-3 w-3" />
+                        <IconX className="h-3.5 w-3.5" />
                       </button>
                     </span>
                   ))}
-                  {selectedAppList.length > 6 && (
+
+                  {selectedAppList.length > 5 && (
                     <button
                       type="button"
                       onClick={() => setShowSelectionPanel(true)}
                       className={
                         darkMode
-                          ? 'rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700'
-                          : 'rounded-full bg-[#f5f5f7] px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-200'
+                          ? 'inline-flex items-center rounded-full bg-zinc-800 px-3.5 py-1.5 text-base font-bold text-zinc-300 transition hover:bg-zinc-700 sm:text-xl'
+                          : 'inline-flex items-center rounded-full bg-[#f5f5f7] px-3.5 py-1.5 text-base font-bold text-zinc-600 transition hover:bg-zinc-200 sm:text-xl'
                       }
                     >
-                      +{selectedAppList.length - 6}개 더 보기
+                      +{selectedAppList.length - 5}개 더
                     </button>
                   )}
+
                   <button
                     type="button"
-                    onClick={() => setShowSelectionPanel(true)}
-                    className="rounded-full border border-[#0071e3]/40 bg-[#0071e3]/10 px-3 py-1.5 text-xs font-semibold text-[#0071e3] transition hover:bg-[#0071e3]/20"
+                    onClick={() => scrollToSection('apps')}
+                    title="앱 추가하기"
+                    aria-label="앱 추가하기"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#0071e3] text-[#0071e3] transition hover:bg-[#0071e3]/10 sm:h-11 sm:w-11"
                   >
-                    선택 내역 ({totalSelectedCount})
+                    <IconPlus className="h-5 w-5" />
                   </button>
                 </>
               )}
+
+              <span>on your new Windows.</span>
             </div>
 
             <p
