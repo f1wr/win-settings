@@ -2,16 +2,46 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>How to Setting my Windows</title>
+    <meta
+      name="description"
+      content="새 윈도우 설치 후 필요한 필수 프로그램(winget), 윈도우 초기 설정(트윅), 드라이버 허브, 클린 설치 가이드를 한곳에서. PowerShell 명령어와 .ps1 스크립트를 자동으로 생성해 드립니다."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://win-settings.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="How to Setting my Windows" />
+    <meta
+      property="og:description"
+      content="필수 프로그램·윈도우 초기 설정·드라이버·설치 가이드를 한 번에. PowerShell 자동 세팅 스크립트 생성기."
+    />
+    <meta property="og:url" content="https://win-settings.vercel.app/" />
+    <meta property="og:site_name" content="How to Setting my Windows" />
     <link
       rel="stylesheet"
       as="style"
       crossorigin
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hts-win-theme');
+          var isDark =
+            saved === 'dark'
+              ? true
+              : saved === 'light'
+              ? false
+              : window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
