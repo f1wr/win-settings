@@ -19,9 +19,12 @@ import {
 function sanitizeWebGLGpu(raw) {
   if (!raw || typeof raw !== 'string') return '';
   const cleaned = raw.trim().replace(/,+$/, '').trim();
-  // "Google,", "SwiftShader", "ANGLE" 등 불완전하거나 의미 없는 값은 감지 실패 처리
   if (cleaned.length < 4) return '';
-  if (/^(google|microsoft|angle|unknown|generic|n\/a|none|webgl)$/i.test(cleaned)) {
+  if (/^(google|microsoft|angle|unknown|generic|n\/a|none|webgl|swiftshader)$/i.test(cleaned)) {
+    return '';
+  }
+  // 의미 있는 GPU 모델명 키워드나 숫자가 전혀 없으면 감지 실패 처리
+  if (!/(geforce|rtx|gtx|radeon|rx\s*\d|intel|iris|uhd|arc|apple\s*m|quadro|vega|adreno|mali|\d{3,4})/i.test(cleaned)) {
     return '';
   }
   return cleaned;
@@ -117,22 +120,33 @@ export default function DriversPage({
     [activeSpecs]
   );
 
-  // 감지된 사양과 일치하는 드라이버를 상단에 정렬
+  // 감지된 사양과 일치하는 드라이버를 상단에 정렬 (칩셋 > 외장 GPU > 내장/보조)
+  const hasDedicatedNvidia = /nvidia|geforce|rtx|gtx/i.test(activeSpecs.gpu || '');
+  const hasDedicatedAmd = /radeon\s*rx|amd\s*radeon\s*rx/i.test(activeSpecs.gpu || '');
+  const isAmdCpu = /amd|ryzen/i.test(activeSpecs.cpu || '');
+  const isIntelCpu = /intel|core/i.test(activeSpecs.cpu || '');
+
   const sortedEssentials = useMemo(() => {
-    return DRIVER_ESSENTIALS.map((drv, idx) => ({
-      drv,
-      idx,
-      isMatched: matchesSpec(drv.matchKeywords),
-      isChipsetOrPriority:
-        /칩셋|chipset/i.test(`${drv.category} ${drv.name}`) && matchesSpec(drv.matchKeywords)
-    })).sort((a, b) => {
-      if (a.isMatched !== b.isMatched) return a.isMatched ? -1 : 1;
-      if (a.isChipsetOrPriority !== b.isChipsetOrPriority) {
-        return a.isChipsetOrPriority ? -1 : 1;
-      }
+    return DRIVER_ESSENTIALS.map((drv, idx) => {
+      const isMatched = matchesSpec(drv.matchKeywords);
+      const isChipset = /칩셋|chipset/i.test(`${drv.category} ${drv.name}`);
+      const isAmdGpuOrAdrenalin = /adrenalin/i.test(drv.name);
+      const isIntelGpu = /intel.*그래픽|arc/i.test(drv.name);
+      const isOptionalIgpu =
+        (isAmdGpuOrAdrenalin && hasDedicatedNvidia && isAmdCpu) ||
+        (isIntelGpu && (hasDedicatedNvidia || hasDedicatedAmd) && isIntelCpu);
+
+      let rank = 3;
+      if (isMatched && isChipset) rank = 0;
+      else if (isMatched && !isOptionalIgpu) rank = 1;
+      else if (isMatched && isOptionalIgpu) rank = 2;
+
+      return { drv, idx, isMatched, isOptionalIgpu, rank };
+    }).sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank;
       return a.idx - b.idx;
     });
-  }, [matchesSpec]);
+  }, [matchesSpec, hasDedicatedNvidia, hasDedicatedAmd, isAmdCpu, isIntelCpu]);
 
   const matchedMbVendorId = useMemo(() => {
     if (!activeSpecs.mb) return null;
@@ -452,7 +466,7 @@ export default function DriversPage({
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-          {sortedEssentials.map(({ drv, isMatched }, orderIndex) => {
+          {sortedEssentials.map(({ drv, isMatched, isOptionalIgpu }, orderIndex) => {
             const isTopPriority = isMatched && orderIndex === 0;
             return (
               <a
@@ -482,10 +496,15 @@ export default function DriversPage({
                         1순위
                       </span>
                     )}
-                    {isMatched && !isTopPriority && (
+                    {isMatched && !isTopPriority && !isOptionalIgpu && (
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-[#0071e3] px-2 py-0.5 text-[10px] font-bold text-white">
                         <IconStar className="h-2.5 w-2.5" />
                         <span>내 PC 추천</span>
+                      </span>
+                    )}
+                    {isMatched && isOptionalIgpu && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-zinc-500/20 px-2 py-0.5 text-[10px] font-semibold text-zinc-600 dark:text-zinc-300">
+                        내장 그래픽용 · 선택 사항
                       </span>
                     )}
                   </div>

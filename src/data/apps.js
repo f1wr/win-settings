@@ -962,17 +962,6 @@ export const RAW_APPS = [
     description: '로지텍 마우스 온보드 설정기'
   },
   {
-    id: 'amd-chipset',
-    category: 'hardware',
-    name: 'AMD Chipset Driver',
-    type: 'direct',
-    url: 'https://www.amd.com/ko/support/download/drivers.html',
-    icons: ['https://cdn.simpleicons.org/amd'],
-    glyph: 'chip',
-    color: '#ED1C24',
-    description: '라이젠 CPU 공식 칩셋 드라이버'
-  },
-  {
     id: 'cpuz',
     category: 'hardware',
     name: 'CPU-Z',

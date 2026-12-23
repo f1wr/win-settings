@@ -47,6 +47,7 @@ export function buildSetupScript({
     'if (-not $isAdmin) {',
     '    Write-Host "[중단] 이 스크립트는 관리자 권한 PowerShell에서 실행해야 합니다." -ForegroundColor Red',
     '    Write-Host "시작 메뉴에서 PowerShell을 우클릭 -> [관리자 권한으로 실행] 후 다시 실행해 주세요." -ForegroundColor Yellow',
+    '    Read-Host "종료하려면 Enter 키를 누르세요"',
     '    exit 1',
     '}',
     '',
@@ -271,7 +272,11 @@ export function buildSetupScript({
       const safeTitle = tweak.title.replace(/"/g, '`"');
       lines.push(`# - ${tweak.title}`);
       lines.push('try {');
-      tweak.commands.forEach((cmd) => lines.push(`    ${cmd}`));
+      lines.push('    $global:LASTEXITCODE = 0');
+      tweak.commands.forEach((cmd) => {
+        lines.push(`    ${cmd}`);
+        lines.push('    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "외부 명령 종료 코드: $LASTEXITCODE" }');
+      });
       lines.push(`    Write-Host "   [설정 완료] ${safeTitle}" -ForegroundColor Green`);
       lines.push('    $stats.Ok++');
       lines.push('} catch {');

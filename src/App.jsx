@@ -176,7 +176,7 @@ function getInitialRouteAndSpecs() {
 function formatSelectionBreakdown({ wingetCount, directCount, tweakCount, includeActivation }) {
   const parts = [];
   if (includeActivation) parts.push('인증');
-  if (wingetCount > 0) parts.push(`앱 ${wingetCount}개`);
+  if (wingetCount > 0) parts.push(`winget 앱 ${wingetCount}개`);
   if (directCount > 0) parts.push(`직접 다운로드 ${directCount}개`);
   if (tweakCount > 0) parts.push(`트윅 ${tweakCount}개`);
   return parts.length > 0 ? parts.join(' · ') : '선택 없음';
@@ -624,8 +624,8 @@ export default function App() {
     <div
       className={
         darkMode
-          ? 'min-h-screen bg-[#0a0a0c] pb-32 text-zinc-100 antialiased transition-colors'
-          : 'min-h-screen bg-white pb-32 text-[#1d1d1f] antialiased transition-colors'
+          ? 'min-h-screen bg-[#0a0a0c] pb-36 text-zinc-100 antialiased transition-colors'
+          : 'min-h-screen bg-white pb-36 text-[#1d1d1f] antialiased transition-colors'
       }
     >
       {/* 1. MINIMAL TOP NAVIGATION BAR */}
@@ -820,7 +820,14 @@ export default function App() {
       {/* PAGE SWITCH */}
       {activePage === 'guide' ? (
         <Suspense
-          fallback={<div className="py-24 text-center text-sm text-zinc-400">설치 가이드 불러오는 중...</div>}
+          fallback={
+            <div className="mx-auto max-w-4xl px-4 py-24 text-center">
+              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#0071e3] border-t-transparent" />
+              <p className="mt-3 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                설치 가이드를 불러오는 중...
+              </p>
+            </div>
+          }
         >
           <InstallGuidePage
             darkMode={darkMode}
@@ -830,7 +837,14 @@ export default function App() {
         </Suspense>
       ) : activePage === 'drivers' ? (
         <Suspense
-          fallback={<div className="py-24 text-center text-sm text-zinc-400">드라이버 허브 불러오는 중...</div>}
+          fallback={
+            <div className="mx-auto max-w-4xl px-4 py-24 text-center">
+              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#0071e3] border-t-transparent" />
+              <p className="mt-3 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                드라이버 허브를 불러오는 중...
+              </p>
+            </div>
+          }
         >
           <DriversPage
             darkMode={darkMode}
@@ -969,7 +983,7 @@ export default function App() {
                   type="button"
                   onClick={handleCopyCommand}
                   disabled={!hasAnythingSelected}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ed] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ed] disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:text-zinc-600 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500"
                 >
                   <IconCopy className="h-4 w-4" />
                   <span className="tabular-nums">
@@ -1084,6 +1098,15 @@ export default function App() {
                     className="rounded-full px-3 py-1 font-medium text-zinc-500 transition hover:text-rose-500 dark:text-zinc-400"
                   >
                     전체 초기화
+                  </button>
+                )}
+                {!previewPresetObj && PRESETS.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPresetId(PRESETS[0].id)}
+                    className="rounded-full px-3 py-1 font-medium text-[#0071e3] hover:underline sm:hidden"
+                  >
+                    프리셋 구성 미리보기
                   </button>
                 )}
               </div>
@@ -1369,6 +1392,27 @@ export default function App() {
                     {category.en} · {category.apps.length}
                   </span>
                 </div>
+
+                {category.id === 'hardware' && (
+                  <div
+                    className={
+                      darkMode
+                        ? 'mb-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0071e3]/30 bg-[#0071e3]/10 px-4 py-2.5 text-xs text-zinc-200'
+                        : 'mb-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0071e3]/25 bg-blue-50/70 px-4 py-2.5 text-xs text-zinc-700'
+                    }
+                  >
+                    <span>
+                      칩셋 · 그래픽 · 랜카드 드라이버는 <strong>드라이버 탭</strong>에서 사양 스캔과 함께 확인할 수 있습니다.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => switchPage('drivers')}
+                      className="font-semibold text-[#0071e3] hover:underline"
+                    >
+                      드라이버 탭으로 이동 →
+                    </button>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   {category.apps.map((app) => (

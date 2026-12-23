@@ -105,7 +105,9 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
             <span>{app.categoryTitle}</span>
             <span>·</span>
             <span>
-              {isDirect
+              {meta.isWebApp
+                ? '웹 앱 (페이지 열림)'
+                : isDirect
                 ? '직접 다운로드 (페이지 열림)'
                 : app.wingetSource === 'msstore'
                 ? 'msstore'
@@ -147,16 +149,28 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
             )}
           </div>
         </div>
+        <span
+          aria-hidden="true"
+          className={
+            isSelected
+              ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-white transition'
+              : darkMode
+              ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 text-zinc-300 transition'
+              : 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white/80 text-zinc-600 transition'
+          }
+        >
+          {isSelected ? <IconCheck className="h-4 w-4" /> : <IconPlus className="h-4 w-4" />}
+        </span>
       </button>
 
-      <div className="flex shrink-0 items-center gap-1.5">
-        {isDirect && (
+      {isDirect && (
+        <div className="flex shrink-0 items-center pr-1">
           <a
             href={app.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${app.name} 공식 다운로드 페이지 열기`}
-            title={`${app.name} 공식 다운로드`}
+            aria-label={meta.isWebApp ? `${app.name} 웹 앱 열기` : `${app.name} 공식 다운로드 페이지 열기`}
+            title={meta.isWebApp ? `${app.name} 웹 앱 열기` : `${app.name} 공식 다운로드`}
             className={
               darkMode
                 ? 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-700 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
@@ -165,22 +179,8 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
           >
             <IconExternal className="h-4 w-4" />
           </a>
-        )}
-        <button
-          type="button"
-          onClick={() => onToggle(app.id)}
-          aria-label={isSelected ? `${app.name} 선택 해제` : `${app.name} 선택`}
-          className={
-            isSelected
-              ? 'flex h-9 w-9 items-center justify-center rounded-full bg-[#0071e3] text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
-              : darkMode
-              ? 'flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 text-zinc-300 transition hover:border-zinc-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
-              : 'flex h-9 w-9 items-center justify-center rounded-full border border-zinc-300 bg-white/80 text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
-          }
-        >
-          {isSelected ? <IconCheck className="h-4 w-4" /> : <IconPlus className="h-4 w-4" />}
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 });
