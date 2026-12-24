@@ -124,16 +124,17 @@ function getInitialSelection() {
     const appsParam = params.get('apps');
     const tweaksParam = params.get('tweaks');
     if (appsParam !== null || tweaksParam !== null) {
-      const validApps = appsParam
-        ? appsParam.split(',').filter((id) => APP_BY_ID.has(id))
-        : [];
-      const validTweaks = tweaksParam
-        ? tweaksParam.split(',').filter((id) => TWEAK_BY_ID.has(id))
-        : [];
+      const rawApps = appsParam ? appsParam.split(',').filter(Boolean) : [];
+      const rawTweaks = tweaksParam ? tweaksParam.split(',').filter(Boolean) : [];
+      const validApps = rawApps.filter((id) => APP_BY_ID.has(id));
+      const validTweaks = rawTweaks.filter((id) => TWEAK_BY_ID.has(id));
+      const droppedCount =
+        rawApps.length - validApps.length + (rawTweaks.length - validTweaks.length);
       return {
         apps: new Set(validApps),
         tweaks: new Set(validTweaks),
-        preset: null
+        preset: null,
+        droppedCount
       };
     }
   } catch {
@@ -142,7 +143,8 @@ function getInitialSelection() {
   return {
     apps: new Set(),
     tweaks: new Set(),
-    preset: null
+    preset: null,
+    droppedCount: 0
   };
 }
 
@@ -200,6 +202,7 @@ export default function App() {
   const [activePreset, setActivePreset] = useState(initial.preset);
   const [presetSnapshot, setPresetSnapshot] = useState(null); // { apps, tweaks, preset, label }
   const [previewPresetId, setPreviewPresetId] = useState(null);
+  const [presetPreviewExpanded, setPresetPreviewExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [showActivationModal, setShowActivationModal] = useState(false);
@@ -214,6 +217,9 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const searchInputRef = useRef(null);
+  const navBtnRefs = useRef({});
+  const selectionConfirmBtnRef = useRef(null);
+  const selectionListRef = useRef(null);
 
   const triggerToast = useCallback((message) => {
     setToast(message);
@@ -245,6 +251,13 @@ export default function App() {
       return next;
     });
   }, []);
+
+  // 잘못된 공유 URL 파라미터가 제외된 경우 토스트로 안내
+  useEffect(() => {
+    if (initial.droppedCount > 0) {
+      triggerToast(`공유 링크에서 유효하지 않은 항목 ${initial.droppedCount}개를 제외했습니다.`);
+    }
+  }, [initial.droppedCount, triggerToast]);
 
   // URL에서 드라이버 사양 파라미터를 읽은 뒤 주소창에서 즉시 제거
   useEffect(() => {
@@ -279,9 +292,11 @@ export default function App() {
       try {
         const params = new URLSearchParams(window.location.search);
         const tab = params.get('tab');
-        if (tab === 'drivers') setActivePage('drivers');
-        else if (tab === 'guide') setActivePage('guide');
-        else setActivePage('setup');
+        const nextPage = tab === 'drivers' ? 'drivers' : tab === 'guide' ? 'guide' : 'setup';
+        setActivePage(nextPage);
+        setTimeout(() => {
+          navBtnRefs.current[nextPage]?.focus();
+        }, 0);
       } catch {
         // 무시
       }
@@ -373,6 +388,8 @@ export default function App() {
 
   const toggleApp = useCallback((id) => {
     setActivePreset(null);
+    setPreviewPresetId(null);
+    setPresetPreviewExpanded(false);
     setSelectedApps((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -383,6 +400,8 @@ export default function App() {
 
   const toggleTweak = useCallback((id) => {
     setActivePreset(null);
+    setPreviewPresetId(null);
+    setPresetPreviewExpanded(false);
     setSelectedTweaks((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -393,12 +412,12 @@ export default function App() {
 
   const applyPreset = useCallback(
     (preset) => {
-      // 이미 적용된 프리셋을 다시 누르면 해제
       if (activePreset === preset.id) {
         setActivePreset(null);
         setSelectedApps(new Set());
         setSelectedTweaks(new Set());
         setPreviewPresetId(null);
+        setPresetPreviewExpanded(false);
         triggerToast(`'${preset.label}' 프리셋 선택이 해제되었습니다.`);
         return;
       }
@@ -407,15 +426,17 @@ export default function App() {
         apps: new Set(selectedApps),
         tweaks: new Set(selectedTweaks),
         preset: activePreset,
+        includeActivation,
         label: preset.label
       });
       setActivePreset(preset.id);
       setSelectedApps(new Set(preset.apps));
       setSelectedTweaks(new Set(preset.tweaks));
       setPreviewPresetId(preset.id);
+      setPresetPreviewExpanded(false);
       triggerToast(`'${preset.label}' 프리셋이 적용되었습니다. 이전 선택으로 되돌릴 수 있습니다.`);
     },
-    [activePreset, selectedApps, selectedTweaks, triggerToast]
+    [activePreset, selectedApps, selectedTweaks, includeActivation, triggerToast]
   );
 
   const undoPreset = useCallback(() => {
@@ -423,18 +444,31 @@ export default function App() {
     setSelectedApps(presetSnapshot.apps);
     setSelectedTweaks(presetSnapshot.tweaks);
     setActivePreset(presetSnapshot.preset);
+    if (typeof presetSnapshot.includeActivation === 'boolean') {
+      setIncludeActivation(presetSnapshot.includeActivation);
+    }
     setPresetSnapshot(null);
-    triggerToast('프리셋 적용 이전 선택으로 되돌렸습니다.');
+    triggerToast('이전 선택 상태로 되돌렸습니다.');
   }, [presetSnapshot, triggerToast]);
 
   const clearAll = useCallback(() => {
+    if (selectedApps.size > 0 || selectedTweaks.size > 0 || includeActivation) {
+      setPresetSnapshot({
+        apps: new Set(selectedApps),
+        tweaks: new Set(selectedTweaks),
+        preset: activePreset,
+        includeActivation,
+        label: '전체 초기화'
+      });
+    }
     setActivePreset(null);
-    setPresetSnapshot(null);
+    setPreviewPresetId(null);
+    setPresetPreviewExpanded(false);
     setSelectedApps(new Set());
     setSelectedTweaks(new Set());
     setIncludeActivation(false);
-    triggerToast('선택이 초기화되었습니다.');
-  }, [triggerToast]);
+    triggerToast('선택이 초기화되었습니다. 되돌리기(Undo)로 복원할 수 있습니다.');
+  }, [selectedApps, selectedTweaks, activePreset, includeActivation, triggerToast]);
 
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
@@ -554,7 +588,9 @@ export default function App() {
       return;
     }
     const ok = await copyToClipboard(generatedScript);
-    if (ok) triggerToast(`PowerShell 명령어가 복사되었습니다. (${selectionSummary})`);
+    if (ok) {
+      triggerToast(`복사 완료 (${selectionSummary}) — 관리자 PowerShell에 붙여넣어 실행하세요.`);
+    }
   }, [generatedScript, hasAnythingSelected, selectionSummary, triggerToast]);
 
   const handleDownloadPs1 = useCallback(() => {
@@ -617,8 +653,45 @@ export default function App() {
     return appCount + filteredTweaks.length;
   }, [filteredCategories, filteredTweaks.length]);
 
+  const searchCountByCategory = useMemo(() => {
+    const map = {};
+    PRE_SORTED_CATEGORIES.forEach((cat) => {
+      map[cat.id] = normalizedQuery
+        ? cat.apps.filter((app) => matchesSearch(app, normalizedQuery)).length
+        : cat.apps.length;
+    });
+    map.tweaks = normalizedQuery
+      ? TWEAKS.filter((tweak) => matchesSearch(tweak, normalizedQuery)).length
+      : TWEAKS.length;
+    map.all =
+      PRE_SORTED_CATEGORIES.reduce((acc, cat) => acc + map[cat.id], 0) + map.tweaks;
+    return map;
+  }, [normalizedQuery]);
+
   const activePresetObj = PRESETS.find((p) => p.id === activePreset) || null;
   const previewPresetObj = PRESETS.find((p) => p.id === previewPresetId) || null;
+
+  const removeFromSelectionModal = useCallback((kind, id, btnEl) => {
+    const container = selectionListRef.current;
+    const buttons = container ? Array.from(container.querySelectorAll('button[data-remove-btn="true"]')) : [];
+    const idx = buttons.indexOf(btnEl);
+
+    if (kind === 'app') toggleApp(id);
+    else toggleTweak(id);
+
+    setTimeout(() => {
+      const updated = selectionListRef.current
+        ? Array.from(selectionListRef.current.querySelectorAll('button[data-remove-btn="true"]'))
+        : [];
+      if (updated.length === 0) {
+        selectionConfirmBtnRef.current?.focus();
+      } else if (idx >= 0 && idx < updated.length) {
+        updated[idx].focus();
+      } else {
+        updated[updated.length - 1].focus();
+      }
+    }, 0);
+  }, [toggleApp, toggleTweak]);
 
   return (
     <div
@@ -670,6 +743,9 @@ export default function App() {
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    navBtnRefs.current[item.id] = el;
+                  }}
                   type="button"
                   aria-current={isCurrent ? 'page' : undefined}
                   onClick={() => switchPage(item.id)}
@@ -726,6 +802,11 @@ export default function App() {
                     Ctrl K
                   </span>
                 )}
+                {normalizedQuery && (
+                  <span className="pointer-events-none absolute -bottom-5 left-2 text-[10px] font-semibold text-[#0071e3] tabular-nums">
+                    검색 결과 {searchResultCount}개
+                  </span>
+                )}
               </div>
             )}
 
@@ -752,24 +833,38 @@ export default function App() {
             </button>
 
             <div className="flex w-[124px] shrink-0 justify-end sm:w-[160px]">
-              <button
-                type="button"
-                onClick={handleCopyCommand}
-                disabled={!hasAnythingSelected}
-                aria-hidden={!hasAnythingSelected}
-                tabIndex={hasAnythingSelected ? 0 : -1}
-                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#0071e3] px-3 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-opacity duration-200 hover:bg-[#0077ed] ${
-                  hasAnythingSelected
-                    ? 'opacity-100'
-                    : 'pointer-events-none select-none opacity-0'
-                }`}
-              >
-                <IconCopy className="h-3.5 w-3.5 shrink-0" />
-                <span className="tabular-nums">
-                  <span className="hidden sm:inline">복사 · </span>
-                  {totalSelectedCount}개
-                </span>
-              </button>
+              {activePage === 'setup' ? (
+                <button
+                  type="button"
+                  onClick={handleCopyCommand}
+                  disabled={!hasAnythingSelected}
+                  aria-hidden={!hasAnythingSelected}
+                  tabIndex={hasAnythingSelected ? 0 : -1}
+                  className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#0071e3] px-3 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-opacity duration-200 hover:bg-[#0077ed] ${
+                    hasAnythingSelected
+                      ? 'opacity-100'
+                      : 'pointer-events-none select-none opacity-0'
+                  }`}
+                >
+                  <IconCopy className="h-3.5 w-3.5 shrink-0" />
+                  <span className="tabular-nums">
+                    <span className="hidden sm:inline">복사 · </span>
+                    {totalSelectedCount}개
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => switchPage('setup')}
+                  className={
+                    darkMode
+                      ? 'inline-flex h-9 w-full items-center justify-center rounded-full bg-zinc-800 px-3 text-xs font-semibold whitespace-nowrap text-zinc-100 transition hover:bg-zinc-700'
+                      : 'inline-flex h-9 w-full items-center justify-center rounded-full bg-[#f5f5f7] px-3 text-xs font-semibold whitespace-nowrap text-zinc-800 transition hover:bg-[#e5e5ea]'
+                  }
+                >
+                  세팅 도구로
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -798,6 +893,9 @@ export default function App() {
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    navBtnRefs.current[item.id] = el;
+                  }}
                   type="button"
                   aria-current={isCurrent ? 'page' : undefined}
                   onClick={() => switchPage(item.id)}
@@ -833,6 +931,7 @@ export default function App() {
             darkMode={darkMode}
             onCopyText={handleCopyText}
             onGoToSetup={() => switchPage('setup')}
+            onGoToDrivers={() => switchPage('drivers')}
           />
         </Suspense>
       ) : activePage === 'drivers' ? (
@@ -930,11 +1029,38 @@ export default function App() {
               <span>on your new Windows.</span>
             </div>
 
+            {/* 첫 방문 동선 3단계 안내 */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              <button
+                type="button"
+                onClick={() => switchPage('guide')}
+                className="rounded-full px-2 py-0.5 transition hover:text-[#0071e3] hover:underline"
+              >
+                1. 설치 가이드 확인
+              </button>
+              <span aria-hidden="true">→</span>
+              <button
+                type="button"
+                onClick={() => switchPage('drivers')}
+                className="rounded-full px-2 py-0.5 transition hover:text-[#0071e3] hover:underline"
+              >
+                2. 드라이버 확인
+              </button>
+              <span aria-hidden="true">→</span>
+              <button
+                type="button"
+                onClick={() => scrollToSection('apps')}
+                className="rounded-full px-2 py-0.5 transition hover:text-[#0071e3] hover:underline"
+              >
+                3. 앱·트윅 선택 후 복사
+              </button>
+            </div>
+
             <p
               className={
                 darkMode
-                  ? 'mx-auto mt-5 max-w-xl text-sm text-zinc-400 sm:text-base'
-                  : 'mx-auto mt-5 max-w-xl text-sm text-zinc-600 sm:text-base'
+                  ? 'mx-auto mt-4 max-w-xl text-sm text-zinc-400 sm:text-base'
+                  : 'mx-auto mt-4 max-w-xl text-sm text-zinc-600 sm:text-base'
               }
             >
               엄선된 {APPS.length}개 앱과 {TWEAKS.length}개 윈도우 초기 설정을 골라보세요.
@@ -1050,7 +1176,13 @@ export default function App() {
             </div>
 
             {/* Segmented Preset Switcher + Counts + Preview + Undo */}
-            <div className="mt-7 flex flex-col items-center gap-3">
+            <div
+              onMouseLeave={() => {
+                if (!activePreset) setPreviewPresetId(null);
+                else setPreviewPresetId(activePreset);
+              }}
+              className="mt-7 flex flex-col items-center gap-2.5"
+            >
               <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-[#f5f5f7] p-1 dark:bg-zinc-900">
                 {PRESETS.map((preset) => {
                   const isActive = activePreset === preset.id;
@@ -1073,8 +1205,8 @@ export default function App() {
                       }
                     >
                       <span>{preset.label}</span>
-                      <span className="ml-1 text-[10px] opacity-70 tabular-nums">
-                        ({preset.apps.length}/{preset.tweaks.length})
+                      <span className="ml-1 block text-[10px] opacity-75 tabular-nums sm:inline">
+                        앱 {preset.apps.length} · 트윅 {preset.tweaks.length}
                       </span>
                     </button>
                   );
@@ -1100,49 +1232,75 @@ export default function App() {
                     전체 초기화
                   </button>
                 )}
-                {!previewPresetObj && PRESETS.length > 0 && (
+                {PRESETS.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setPreviewPresetId(PRESETS[0].id)}
+                    onClick={() => {
+                      if (previewPresetObj) {
+                        setPresetPreviewExpanded((prev) => !prev);
+                      } else {
+                        setPreviewPresetId(activePreset || PRESETS[0].id);
+                        setPresetPreviewExpanded(true);
+                      }
+                    }}
                     className="rounded-full px-3 py-1 font-medium text-[#0071e3] hover:underline sm:hidden"
                   >
-                    프리셋 구성 미리보기
+                    {previewPresetObj && presetPreviewExpanded ? '구성 접기' : '구성 보기'}
                   </button>
                 )}
               </div>
 
-              {/* Preset Detail / Preview Card */}
-              {previewPresetObj && (
-                <div
-                  className={
-                    darkMode
-                      ? 'w-full max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900/90 px-4 py-3 text-left text-xs'
-                      : 'w-full max-w-2xl rounded-2xl border border-zinc-200 bg-[#f5f5f7] px-4 py-3 text-left text-xs'
-                  }
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold">
-                      {previewPresetObj.label} · 앱 {previewPresetObj.apps.length}개 · 트윅{' '}
-                      {previewPresetObj.tweaks.length}개
-                    </span>
-                    <span className="text-[11px] text-amber-600 dark:text-amber-400">
-                      {activePreset === previewPresetObj.id
-                        ? '적용 중 (다시 누르면 해제)'
-                        : '클릭 시 현재 선택이 이 프리셋으로 교체됩니다'}
-                    </span>
+              {/* Preset Detail / Preview Area (최소 높이 예약으로 레이아웃 흔들림 방지) */}
+              <div className="flex min-h-[3.5rem] w-full max-w-2xl items-start justify-center">
+                {previewPresetObj ? (
+                  <div
+                    className={
+                      darkMode
+                        ? 'w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 px-4 py-2.5 text-left text-xs transition'
+                        : 'w-full rounded-2xl border border-zinc-200 bg-[#f5f5f7] px-4 py-2.5 text-left text-xs transition'
+                    }
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold">
+                        {previewPresetObj.label} · 앱 {previewPresetObj.apps.length}개 · 트윅{' '}
+                        {previewPresetObj.tweaks.length}개
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-amber-600 dark:text-amber-400">
+                          {activePreset === previewPresetObj.id
+                            ? '적용 중 (다시 누르면 해제)'
+                            : '클릭 시 현재 선택 교체'}
+                        </span>
+                        {activePreset === previewPresetObj.id && (
+                          <button
+                            type="button"
+                            onClick={() => setPresetPreviewExpanded((prev) => !prev)}
+                            className="text-[11px] font-semibold text-[#0071e3] hover:underline"
+                          >
+                            {presetPreviewExpanded ? '접기' : '상세 보기'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {(activePreset !== previewPresetObj.id || presetPreviewExpanded) && (
+                      <p className="mt-1 text-zinc-500 dark:text-zinc-400">
+                        주요 포함:{' '}
+                        {previewPresetObj.apps
+                          .slice(0, 6)
+                          .map((id) => APP_BY_ID.get(id)?.name || id)
+                          .join(', ')}
+                        {previewPresetObj.apps.length > 6
+                          ? ` 외 ${previewPresetObj.apps.length - 6}개`
+                          : ''}
+                      </p>
+                    )}
                   </div>
-                  <p className="mt-1 text-zinc-500 dark:text-zinc-400">
-                    주요 포함:{' '}
-                    {previewPresetObj.apps
-                      .slice(0, 6)
-                      .map((id) => APP_BY_ID.get(id)?.name || id)
-                      .join(', ')}
-                    {previewPresetObj.apps.length > 6
-                      ? ` 외 ${previewPresetObj.apps.length - 6}개`
-                      : ''}
+                ) : (
+                  <p className="pt-2 text-[11px] text-zinc-400">
+                    프리셋에 마우스를 올리면 포함 구성을 미리 볼 수 있습니다.
                   </p>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Duplicate Role Hints */}
@@ -1178,8 +1336,8 @@ export default function App() {
                   }
                 >
                   <span>전체</span>
-                  <span className={activeCategory === 'all' ? 'text-[10px] text-white/80' : 'text-[10px] text-zinc-400'}>
-                    {APPS.length + TWEAKS.length}
+                  <span className={activeCategory === 'all' ? 'text-[10px] text-white/80 tabular-nums' : 'text-[10px] text-zinc-400 tabular-nums'}>
+                    {searchCountByCategory.all}
                   </span>
                 </button>
 
@@ -1200,8 +1358,8 @@ export default function App() {
                       }
                     >
                       <span>{cat.title}</span>
-                      <span className={isActive ? 'text-[10px] text-white/80' : 'text-[10px] text-zinc-400'}>
-                        {cat.apps.length}
+                      <span className={isActive ? 'text-[10px] text-white/80 tabular-nums' : 'text-[10px] text-zinc-400 tabular-nums'}>
+                        {searchCountByCategory[cat.id]}
                       </span>
                     </button>
                   );
@@ -1220,8 +1378,8 @@ export default function App() {
                   }
                 >
                   <span>윈도우 초기 설정</span>
-                  <span className={activeCategory === 'tweaks' ? 'text-[10px] text-white/80' : 'text-[10px] text-zinc-400'}>
-                    {TWEAKS.length}
+                  <span className={activeCategory === 'tweaks' ? 'text-[10px] text-white/80 tabular-nums' : 'text-[10px] text-zinc-400 tabular-nums'}>
+                    {searchCountByCategory.tweaks}
                   </span>
                 </button>
               </div>
@@ -1250,7 +1408,8 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleShareLink}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+                    disabled={!hasAnythingSelected}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <IconLink className="h-3.5 w-3.5" />
                     <span>링크 공유</span>
@@ -1258,7 +1417,8 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowFullTerminal((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+                    disabled={!hasAnythingSelected}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <IconCode className="h-3.5 w-3.5" />
                     <span>{showFullTerminal ? '간략히' : '전체 보기'}</span>
@@ -1495,12 +1655,25 @@ export default function App() {
                   >
                     필터 · 검색어 초기화
                   </button>
+                  <a
+                    href={CONFIG.issueRequestUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={
+                      darkMode
+                        ? 'rounded-full border border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-800'
+                        : 'rounded-full border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100'
+                    }
+                  >
+                    앱 추가 요청하기 ↗
+                  </a>
                 </div>
               </div>
             )}
 
-            {/* 6. BOTTOM DEDICATED DOWNLOAD BANNERS */}
-            <section className="space-y-3.5 pt-6">
+            {/* 6. BOTTOM DEDICATED DOWNLOAD BANNERS (검색 결과 0개일 때 숨김) */}
+            {searchResultCount > 0 && (
+              <section className="space-y-3.5 pt-6">
               <h2 className="text-lg font-bold tracking-tight">추가 보안 · 정리 도구</h2>
 
               <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
@@ -1552,26 +1725,34 @@ export default function App() {
                   <IconExternal className="h-4 w-4 shrink-0 text-zinc-400 transition group-hover:text-[#0071e3]" />
                 </a>
               </div>
-            </section>
+              </section>
+            )}
 
             {/* Minimal Footer */}
             <footer
               className={
                 darkMode
-                  ? 'border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-500'
+                  ? 'border-t border-zinc-800/80 pt-8 pb-4 text-xs text-zinc-400'
                   : 'border-t border-zinc-200/80 pt-8 pb-4 text-xs text-zinc-500'
               }
             >
-              <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-                <p className="font-medium">{CONFIG.siteName}</p>
-                <a
-                  href={CONFIG.issueRequestUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition hover:text-[#0071e3]"
-                >
-                  앱 추가 요청 (GitHub Issues)
-                </a>
+              <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+                <div>
+                  <p className="font-medium">{CONFIG.siteName}</p>
+                  <p className="mt-1 text-[11px] opacity-80">
+                    선택한 앱·설정 정보는 외부 서버로 전송되지 않으며 브라우저와 URL에서만 처리됩니다. · 데이터 기준일: 2026-12-24
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={CONFIG.issueRequestUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition hover:text-[#0071e3]"
+                  >
+                    앱 추가 · 오류 문의 (GitHub Issues)
+                  </a>
+                </div>
               </div>
             </footer>
           </main>
@@ -1606,15 +1787,16 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleShareLink}
-                title="설정 링크 복사"
-                aria-label="설정 링크 복사"
+                title="설정 링크 공유"
+                aria-label="설정 링크 공유"
                 className={
                   darkMode
-                    ? 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800'
-                    : 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 transition hover:bg-[#f5f5f7]'
+                    ? 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-zinc-800'
+                    : 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-600 transition hover:bg-[#f5f5f7]'
                 }
               >
-                <IconLink className="h-4 w-4" />
+                <IconLink className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">공유</span>
               </button>
               <button
                 type="button"
@@ -1623,11 +1805,12 @@ export default function App() {
                 aria-label="전체 스크립트 미리보기"
                 className={
                   darkMode
-                    ? 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 transition hover:bg-zinc-800'
-                    : 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 transition hover:bg-[#f5f5f7]'
+                    ? 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-zinc-800'
+                    : 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-600 transition hover:bg-[#f5f5f7]'
                 }
               >
-                <IconCode className="h-4 w-4" />
+                <IconCode className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">스크립트</span>
               </button>
               <button
                 type="button"
@@ -1636,11 +1819,12 @@ export default function App() {
                 aria-label="선택 초기화"
                 className={
                   darkMode
-                    ? 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition hover:bg-red-500/15 hover:text-red-400'
-                    : 'flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-red-50 hover:text-red-600'
+                    ? 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-400 transition hover:bg-red-500/15 hover:text-red-400'
+                    : 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-500 transition hover:bg-red-50 hover:text-red-600'
                 }
               >
-                <IconX className="h-4 w-4" />
+                <IconX className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">초기화</span>
               </button>
             </div>
 
@@ -1674,6 +1858,7 @@ export default function App() {
               전체 해제
             </button>
             <button
+              ref={selectionConfirmBtnRef}
               type="button"
               onClick={() => setShowSelectionPanel(false)}
               className="rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0077ed]"
@@ -1683,7 +1868,7 @@ export default function App() {
           </>
         }
       >
-        <div className="max-h-96 space-y-4 overflow-y-auto pr-1 text-xs">
+        <div ref={selectionListRef} className="max-h-96 space-y-4 overflow-y-auto pr-1 text-xs">
           {wingetAppList.length > 0 && (
             <div>
               <h4 className="mb-2 font-bold text-[#0071e3]">
@@ -1702,8 +1887,9 @@ export default function App() {
                     <span>{app.name}</span>
                     <button
                       type="button"
+                      data-remove-btn="true"
                       aria-label={`${app.name} 해제`}
-                      onClick={() => toggleApp(app.id)}
+                      onClick={(e) => removeFromSelectionModal('app', app.id, e.currentTarget)}
                       className="text-zinc-400 hover:text-rose-500"
                     >
                       <IconX className="h-3 w-3" />
@@ -1735,8 +1921,9 @@ export default function App() {
                     <span>{app.name}</span>
                     <button
                       type="button"
+                      data-remove-btn="true"
                       aria-label={`${app.name} 해제`}
-                      onClick={() => toggleApp(app.id)}
+                      onClick={(e) => removeFromSelectionModal('app', app.id, e.currentTarget)}
                       className="text-amber-500 hover:text-rose-500"
                     >
                       <IconX className="h-3 w-3" />
@@ -1765,8 +1952,9 @@ export default function App() {
                     <span>{tweak.title}</span>
                     <button
                       type="button"
+                      data-remove-btn="true"
                       aria-label={`${tweak.title} 해제`}
-                      onClick={() => toggleTweak(tweak.id)}
+                      onClick={(e) => removeFromSelectionModal('tweak', tweak.id, e.currentTarget)}
                       className="text-zinc-400 hover:text-rose-500"
                     >
                       <IconX className="h-3 w-3" />

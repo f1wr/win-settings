@@ -54,34 +54,37 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
       className={
         isSelected
           ? darkMode
-            ? 'flex items-center gap-2 rounded-2xl bg-[#0071e3]/15 pr-3 ring-2 ring-[#0071e3] transition'
-            : 'flex items-center gap-2 rounded-2xl bg-blue-50/60 pr-3 ring-2 ring-[#0071e3] transition'
+            ? 'flex h-full items-stretch rounded-2xl bg-[#0071e3]/15 ring-2 ring-[#0071e3] transition'
+            : 'flex h-full items-stretch rounded-2xl bg-blue-50/60 ring-2 ring-[#0071e3] transition'
           : darkMode
-          ? 'flex items-center gap-2 rounded-2xl bg-zinc-900 pr-3 transition hover:bg-zinc-800/90'
-          : 'flex items-center gap-2 rounded-2xl bg-[#f5f5f7] pr-3 transition hover:bg-[#eceef1]'
+          ? 'flex h-full items-stretch rounded-2xl bg-zinc-900 transition hover:bg-zinc-800/90'
+          : 'flex h-full items-stretch rounded-2xl bg-[#f5f5f7] transition hover:bg-[#eceef1]'
       }
     >
+      {/* 앱 정보 → (오른쪽 버튼 영역: 페이지 열기 → 추가/선택 완료) */}
       <button
         type="button"
         role="checkbox"
         aria-checked={isSelected}
         onClick={() => onToggle(app.id)}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-2xl p-4 text-left select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-l-2xl p-4 pr-2 text-left select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
       >
         <AppIcon app={app} size="md" />
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="truncate text-[15px] font-semibold tracking-tight">{app.name}</h3>
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <h3 className="line-clamp-2 break-words text-[15px] leading-snug font-semibold tracking-tight">
+              {app.name}
+            </h3>
             {app.recommended && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+              <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                 <span>•</span>
                 <IconStar className="h-3 w-3" />
                 <span>추천</span>
               </span>
             )}
             {meta.isWebApp && (
-              <span className="rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
+              <span className="shrink-0 rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
                 웹 앱
               </span>
             )}
@@ -89,8 +92,8 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
           <p
             className={
               darkMode
-                ? 'mt-0.5 text-xs leading-snug text-zinc-400'
-                : 'mt-0.5 text-xs leading-snug text-zinc-600'
+                ? 'mt-0.5 line-clamp-2 text-xs leading-snug text-zinc-400'
+                : 'mt-0.5 line-clamp-2 text-xs leading-snug text-zinc-600'
             }
           >
             {app.description}
@@ -108,7 +111,7 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
               {meta.isWebApp
                 ? '웹 앱 (페이지 열림)'
                 : isDirect
-                ? '직접 다운로드 (페이지 열림)'
+                ? '직접 다운로드 (선택 요약에 별도 표시)'
                 : app.wingetSource === 'msstore'
                 ? 'msstore'
                 : 'winget'}
@@ -149,27 +152,18 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
             )}
           </div>
         </div>
-        <span
-          aria-hidden="true"
-          className={
-            isSelected
-              ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-white transition'
-              : darkMode
-              ? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-700 text-zinc-300 transition'
-              : 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-white/80 text-zinc-600 transition'
-          }
-        >
-          {isSelected ? <IconCheck className="h-4 w-4" /> : <IconPlus className="h-4 w-4" />}
-        </span>
       </button>
 
-      {isDirect && (
-        <div className="flex shrink-0 items-center pr-1">
+      {/* 오른쪽 고정 정렬 영역: [페이지 열기(직접/웹)] → [추가/선택 완료] */}
+      <div className="flex shrink-0 items-center gap-1 pr-3 pl-1">
+        {isDirect ? (
           <a
             href={app.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={meta.isWebApp ? `${app.name} 웹 앱 열기` : `${app.name} 공식 다운로드 페이지 열기`}
+            aria-label={
+              meta.isWebApp ? `${app.name} 웹 앱 열기` : `${app.name} 공식 다운로드 페이지 열기`
+            }
             title={meta.isWebApp ? `${app.name} 웹 앱 열기` : `${app.name} 공식 다운로드`}
             className={
               darkMode
@@ -179,8 +173,24 @@ export const AppCard = memo(function AppCard({ app, isSelected, darkMode, onTogg
           >
             <IconExternal className="h-4 w-4" />
           </a>
-        </div>
-      )}
+        ) : null}
+
+        <button
+          type="button"
+          onClick={() => onToggle(app.id)}
+          tabIndex={-1}
+          aria-hidden="true"
+          className={
+            isSelected
+              ? 'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0071e3] text-white transition'
+              : darkMode
+              ? 'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-zinc-700 text-zinc-300 transition hover:border-zinc-500'
+              : 'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white/80 text-zinc-600 transition hover:border-zinc-400'
+          }
+        >
+          {isSelected ? <IconCheck className="h-4 w-4" /> : <IconPlus className="h-4 w-4" />}
+        </button>
+      </div>
     </div>
   );
 });
@@ -195,11 +205,11 @@ export const TweakCard = memo(function TweakCard({ tweak, isSelected, darkMode, 
       className={
         isSelected
           ? darkMode
-            ? 'group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#0071e3]/15 p-4 text-left ring-2 ring-[#0071e3] transition select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
-            : 'group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-blue-50/60 p-4 text-left ring-2 ring-[#0071e3] transition select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
+            ? 'group flex h-full w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#0071e3]/15 p-4 text-left ring-2 ring-[#0071e3] transition select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
+            : 'group flex h-full w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-blue-50/60 p-4 text-left ring-2 ring-[#0071e3] transition select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
           : darkMode
-          ? 'group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-zinc-900 p-4 text-left transition select-none hover:bg-zinc-800/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
-          : 'group flex w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#f5f5f7] p-4 text-left transition select-none hover:bg-[#eceef1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
+          ? 'group flex h-full w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-zinc-900 p-4 text-left transition select-none hover:bg-zinc-800/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
+          : 'group flex h-full w-full cursor-pointer items-center justify-between gap-3.5 rounded-2xl bg-[#f5f5f7] p-4 text-left transition select-none hover:bg-[#eceef1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]'
       }
     >
       <div className="min-w-0 flex-1">
@@ -229,6 +239,7 @@ export const TweakCard = memo(function TweakCard({ tweak, isSelected, darkMode, 
       </div>
 
       <span
+        aria-hidden="true"
         className={
           isSelected
             ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-white transition'

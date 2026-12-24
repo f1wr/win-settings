@@ -260,10 +260,18 @@ export default function DriversPage({
           </div>
         </div>
 
-        {/* Demo / Quick Test Buttons */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        {/* Demo / Quick Test Buttons (실제 스캔과 분리) */}
+        <div
+          className={
+            darkMode
+              ? 'mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-zinc-700/80 bg-zinc-950/40 px-4 py-3'
+              : 'mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-zinc-300 bg-white/70 px-4 py-3'
+          }
+        >
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-zinc-400">미리보기 테스트:</span>
+            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+              예시로 보기
+            </span>
             {SAMPLE_SPECS.map((sample) => (
               <button
                 key={sample.label}

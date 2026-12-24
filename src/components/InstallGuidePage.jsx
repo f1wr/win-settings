@@ -18,7 +18,7 @@ import {
 } from './Icons';
 import { Modal } from './Modal';
 
-export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) {
+export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup, onGoToDrivers }) {
   const [activeMethod, setActiveMethod] = useState('all'); // 'all' | 'rufus' | 'ventoy' | 'microsoft'
   const [gifError, setGifError] = useState(false);
   const [showGifModal, setShowGifModal] = useState(false);
@@ -96,14 +96,40 @@ export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) 
             })}
           </div>
         </div>
+        {/* Quick Jump TOC */}
+        <nav
+          aria-label="설치 가이드 목차"
+          className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs"
+        >
+          {[
+            { href: '#guide-checklist', label: '1. 사전 체크리스트' },
+            { href: '#guide-methods', label: '2. USB 제작 방법' },
+            { href: '#guide-bios', label: '3. BIOS · 부팅 키' },
+            { href: '#guide-commands', label: '4. 유용한 명령어' },
+            { href: '#guide-faq', label: '5. FAQ' }
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className={
+                darkMode
+                  ? 'rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 font-medium text-zinc-300 transition hover:border-[#0071e3] hover:text-white'
+                  : 'rounded-full border border-zinc-200 bg-white px-3 py-1 font-medium text-zinc-600 transition hover:border-[#0071e3] hover:text-[#0071e3]'
+              }
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </section>
 
       {/* Pre-install Checklist & Warnings */}
       <section
+        id="guide-checklist"
         className={
           darkMode
-            ? 'mt-10 rounded-3xl border border-amber-500/30 bg-amber-950/20 p-5 sm:p-6'
-            : 'mt-10 rounded-3xl border border-amber-300/80 bg-amber-50/80 p-5 sm:p-6'
+            ? 'mt-10 scroll-mt-24 rounded-3xl border border-amber-500/30 bg-amber-950/20 p-5 sm:p-6'
+            : 'mt-10 scroll-mt-24 rounded-3xl border border-amber-300/80 bg-amber-50/80 p-5 sm:p-6'
         }
       >
         <div className="flex items-start gap-2.5">
@@ -150,7 +176,7 @@ export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) 
       </section>
 
       {/* 3 Structured Install Method Parts */}
-      <div className="mt-8 space-y-6">
+      <div id="guide-methods" className="mt-8 scroll-mt-24 space-y-6">
         {visibleMethods.map((method, index) => (
           <section
             key={method.id}
@@ -338,7 +364,7 @@ export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) 
       </div>
 
       {/* Manufacturer BIOS / Boot Menu Shortcut Table */}
-      <section className="mt-14">
+      <section id="guide-bios" className="mt-14 scroll-mt-24">
         <h2 className="text-xl font-bold tracking-tight sm:text-2xl">제조사별 BIOS · 부팅 메뉴 단축키</h2>
         <p
           className={
@@ -387,7 +413,7 @@ export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) 
       </section>
 
       {/* Useful Windows Setup Commands Quick-Copy Cards */}
-      <section className="mt-14">
+      <section id="guide-commands" className="mt-14 scroll-mt-24">
         <h2 className="text-xl font-bold tracking-tight sm:text-2xl">설치 시 유용한 명령어</h2>
         <p
           className={
@@ -421,7 +447,7 @@ export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) 
       </section>
 
       {/* Troubleshooting / FAQ Accordion */}
-      <section className="mt-14">
+      <section id="guide-faq" className="mt-14 scroll-mt-24">
         <h2 className="text-xl font-bold tracking-tight sm:text-2xl">자주 묻는 문제 해결 (FAQ)</h2>
         <p
           className={
@@ -494,14 +520,30 @@ export default function InstallGuidePage({ darkMode, onCopyText, onGoToSetup }) 
         <p className={darkMode ? 'mt-1.5 text-xs text-zinc-400 sm:text-sm' : 'mt-1.5 text-xs text-zinc-500 sm:text-sm'}>
           필수 프로그램 설치와 번거로운 초기 설정을 PowerShell 한 줄로 끝내보세요.
         </p>
-        <button
-          type="button"
-          onClick={onGoToSetup}
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0077ed] sm:text-sm"
-        >
-          <span>세팅 도구로 이동하여 필수 앱 설치하기</span>
-          <IconArrowRight className="h-4 w-4" />
-        </button>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          {onGoToDrivers && (
+            <button
+              type="button"
+              onClick={onGoToDrivers}
+              className={
+                darkMode
+                  ? 'inline-flex items-center gap-2 rounded-full bg-zinc-800 px-5 py-3 text-xs font-semibold text-zinc-100 transition hover:bg-zinc-700 sm:text-sm'
+                  : 'inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold text-zinc-800 shadow-xs transition hover:bg-zinc-100 sm:text-sm'
+              }
+            >
+              <span>다음 단계: 드라이버 확인하기</span>
+              <IconArrowRight className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGoToSetup}
+            className="inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0077ed] sm:text-sm"
+          >
+            <span>세팅 도구로 이동하여 필수 앱 설치하기</span>
+            <IconArrowRight className="h-4 w-4" />
+          </button>
+        </div>
       </section>
 
       {/* Guide Footer */}
