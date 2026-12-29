@@ -201,7 +201,7 @@ export const MOTHERBOARD_VENDORS = [
   {
     id: 'asus',
     name: 'ASUS',
-    sub: 'ROG · TUF · PRIME · 노트북',
+    sub: 'ROG · TUF · PRIME · MyASUS',
     url: 'https://www.asus.com/kr/support/download-center/',
     keywords: ['asus', 'asustek']
   },
@@ -229,7 +229,7 @@ export const MOTHERBOARD_VENDORS = [
   {
     id: 'samsung',
     name: '삼성전자 (Samsung)',
-    sub: '갤럭시 북 · Samsung Update',
+    sub: '갤럭시 북 · Samsung Device Care',
     url: 'https://www.samsungsvc.co.kr/download',
     keywords: ['samsung']
   },
@@ -237,29 +237,50 @@ export const MOTHERBOARD_VENDORS = [
     id: 'lg',
     name: 'LG전자',
     sub: 'LG 그램 · 울트라PC · LG Update',
-    url: 'https://www.lge.co.kr/support/product-manuals',
+    url: 'https://www.lge.co.kr/support/solutions-20153165094477',
     keywords: ['lg electronics', 'lg ']
   },
   {
     id: 'lenovo',
     name: 'Lenovo',
-    sub: 'ThinkPad · Legion · IdeaPad',
+    sub: 'ThinkPad · Legion · Lenovo Vantage',
     url: 'https://pcsupport.lenovo.com/kr/ko/',
     keywords: ['lenovo']
   },
   {
     id: 'hp',
     name: 'HP',
-    sub: 'OMEN · Victus · Pavilion',
-    url: 'https://support.hp.com/kr-ko/drivers',
+    sub: 'OMEN · Victus · Support Assistant',
+    url: 'https://support.hp.com/kr-ko/drivers/laptops',
     keywords: ['hp', 'hewlett']
   },
   {
     id: 'dell',
     name: 'Dell',
     sub: 'XPS · Alienware · Inspiron',
-    url: 'https://www.dell.com/support/home/ko-kr',
+    url: 'https://www.dell.com/support/home/ko-kr?app=drivers',
     keywords: ['dell']
+  },
+  {
+    id: 'razer',
+    name: 'Razer (레이저)',
+    sub: 'Blade 노트북 · Razer Synapse',
+    url: 'https://www.razer.com/kr-kr/pc/software',
+    keywords: ['razer']
+  },
+  {
+    id: 'hansung',
+    name: '한성컴퓨터',
+    sub: 'TFG · 올데이롱 · 드라이버 자료실',
+    url: 'https://www.superstore.co.kr/customer_center/list.html?cc_menu=tbl_cc_download#tbl_cc_download',
+    keywords: ['hansung', 'monster', '한성']
+  },
+  {
+    id: 'acer',
+    name: 'Acer (에이서)',
+    sub: 'Predator · Nitro · Swift',
+    url: 'https://www.acer.com/kr-ko/support/drivers-and-manuals',
+    keywords: ['acer']
   }
 ];
 
