@@ -59,9 +59,35 @@ const TWEAK_BY_ID = new Map(TWEAKS.map((tweak) => [tweak.id, tweak]));
 
 const isKoreanStart = (name) => /^[가-힣]/.test(name.trim());
 
+// 게이밍/런타임 카테고리 전용 의미 기반 정렬:
+// 게이밍 런처·게임·트래커 -> 핑 최적화 -> 캡처·녹화·최적화 -> 런타임
+const GAMING_SORT_ORDER = [
+  'steam',
+  'battlenet',
+  'riot-client',
+  'epic',
+  'modrinth',
+  'valorant-tracker',
+  'osu',
+  'exitlag',
+  'gearup',
+  'noping',
+  'outplayed',
+  'nvidia-app',
+  'vcredist'
+];
+
 const PRE_SORTED_CATEGORIES = CATEGORIES.map((cat) => ({
   ...cat,
   apps: APPS.filter((app) => app.category === cat.id).sort((a, b) => {
+    if (cat.id === 'gaming') {
+      const aIdx = GAMING_SORT_ORDER.indexOf(a.id);
+      const bIdx = GAMING_SORT_ORDER.indexOf(b.id);
+      const aRank = aIdx === -1 ? 999 : aIdx;
+      const bRank = bIdx === -1 ? 999 : bIdx;
+      if (aRank !== bRank) return aRank - bRank;
+    }
+
     const aRec = a.recommended ? 1 : 0;
     const bRec = b.recommended ? 1 : 0;
     if (aRec !== bRec) return bRec - aRec;
@@ -1205,9 +1231,6 @@ export default function App() {
                       }
                     >
                       <span>{preset.label}</span>
-                      <span className="ml-1 block text-[10px] opacity-75 tabular-nums sm:inline">
-                        앱 {preset.apps.length} · 트윅 {preset.tweaks.length}
-                      </span>
                     </button>
                   );
                 })}
