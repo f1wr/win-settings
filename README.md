@@ -58,7 +58,9 @@
 
 ### 6. 편의 기능
 * **원클릭 프리셋:** `기본` / `게이밍` / `개발자` / `사무·업무` 구성을 버튼 한 번으로 적용 (전체 프리셋에 Windows 10 우클릭 메뉴 포함)
-* **유연한 스크립트 출력:** 클립보드 복사 및 UTF-8 BOM 포함 `.ps1` 파일 다운로드 + 실행 정책(`Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`) 및 1회 우회 실행(`-ExecutionPolicy Bypass`) 안내 모달 제공
+* **유연한 스크립트 출력:** 한 줄 실행 명령어(`irm "https://win-settings.vercel.app/i?..." | iex`) 복사, 전체 스크립트 복사, UTF-8 BOM 포함 `.ps1` 파일 다운로드 + 실행 정책 안내 모달 제공
+  * 프리셋 단축 예시: `irm "https://win-settings.vercel.app/i?preset=gaming" | iex`
+  * Vercel Serverless Function(`api/install.js`)이 등록된 앱·트윅 ID만 화이트리스트 검증해 실시간 생성 (별도 저장 없음)
 * **URL 설정 공유:** 현재 선택한 앱과 트윅 구성을 링크 하나로 그대로 공유
 * **다크 모드 & 단축키:** 라이트/다크 테마 전환, `Ctrl K` / `/` 빠른 검색(한글 별칭·초성 포함) 지원
 * **보조 도구 연결:** Windows/Office 인증, Adobe GenP 가이드, Malware Zero Kit, 구라 제거기 빠른 이동
@@ -68,12 +70,12 @@
 ## 🚀 사용 방법
 
 1. [**win-settings.vercel.app**](https://win-settings.vercel.app)에 접속해 필요에 따라 **`설치 가이드` → `드라이버` → `세팅 도구`** 순서로 진행합니다.
-2. **세팅 도구**에서 설치할 앱과 적용할 트윅(또는 프리셋)을 선택한 뒤 **명령어 복사** 또는 **`.ps1` 저장** 버튼을 클릭합니다.
+2. **세팅 도구**에서 설치할 앱과 적용할 트윅(또는 프리셋)을 선택한 뒤 **명령어 복사**(`irm ".../i?..." | iex`), **전체 코드 복사**, 또는 **`.ps1` 저장** 버튼을 클릭합니다.
 3. Windows에서 **PowerShell(또는 Windows 터미널)을 관리자 권한으로 실행**한 뒤, 복사한 명령어를 붙여넣고 `Enter`를 누릅니다.
    * `.ps1` 파일로 실행할 경우, 다운로드 시 표시되는 안내 모달에 따라 `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`를 먼저 실행하거나 `-ExecutionPolicy Bypass` 옵션으로 바로 실행하세요.
 
 > [!NOTE]
-> 모든 스크립트와 PC 사양 스캔 명령어는 사용자가 PowerShell에 직접 붙여넣기 전까지 PC에서 아무것도 실행하지 않으며, 사양 정보는 외부 서버로 전송되지 않습니다.
+> 모든 스크립트와 PC 사양 스캔 명령어는 사용자가 PowerShell에 직접 붙여넣기 전까지 PC에서 아무것도 실행하지 않습니다. 한 줄 명령어(`/i`) 사용 시 선택한 앱·트윅 ID만 스크립트 생성을 위해 Vercel 함수로 전달되며 저장되지 않습니다. (드라이버 스캔 정보는 URL 해시 `#`로 브라우저에서만 처리됩니다.)
 
 ---
 

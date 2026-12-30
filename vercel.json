@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/i", "destination": "/api/install" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -579,42 +579,50 @@ export default function App() {
     [selectedApps, selectedTweaks, includeActivation, enableRestorePoint, enableTranscriptLog]
   );
 
-  // 히어로 명령어 필: 실제 실행 범위에 맞게 표시
-  const heroPreview = useMemo(() => {
-    if (!hasAnythingSelected) return null;
-    if (wingetAppList.length > 0) {
-      const names = wingetAppList
-        .slice(0, 3)
-        .map((a) => (a.wingetId ? a.wingetId.split('.').pop() : a.name));
-      if (wingetAppList.length > 3) names.push(`+${wingetAppList.length - 3}`);
-      return { prefix: 'winget install', detail: names.join(' ') };
+  // 한 줄 실행 명령어 (irm "https://.../i?..." | iex)
+  const oneLineCommand = useMemo(() => {
+    if (!hasAnythingSelected) return '';
+    const params = new URLSearchParams();
+    if (activePreset) {
+      params.set('preset', activePreset);
+    } else {
+      if (selectedApps.size > 0) params.set('apps', Array.from(selectedApps).join(','));
+      if (selectedTweaks.size > 0) params.set('tweaks', Array.from(selectedTweaks).join(','));
     }
-    if (directAppList.length > 0 && selectedTweaks.size === 0) {
-      return {
-        prefix: 'open download',
-        detail: `직접 다운로드 ${directAppList.length}개 페이지 열기`
-      };
-    }
-    if (directAppList.length === 0 && selectedTweaks.size > 0) {
-      return {
-        prefix: 'apply tweaks',
-        detail: `윈도우 초기 설정 ${selectedTweaks.size}개 적용`
-      };
-    }
-    return {
-      prefix: 'setup script',
-      detail: selectionSummary
-    };
-  }, [hasAnythingSelected, wingetAppList, directAppList.length, selectedTweaks.size, selectionSummary]);
+    if (includeActivation) params.set('act', '1');
+    if (!enableTranscriptLog) params.set('log', '0');
+    if (!enableRestorePoint) params.set('rp', '0');
+    const queryStr = params.toString();
+    return `irm "${CONFIG.siteUrl}/i${queryStr ? `?${queryStr}` : ''}" | iex`;
+  }, [
+    hasAnythingSelected,
+    activePreset,
+    selectedApps,
+    selectedTweaks,
+    includeActivation,
+    enableTranscriptLog,
+    enableRestorePoint
+  ]);
 
   const handleCopyCommand = useCallback(async () => {
     if (!hasAnythingSelected) {
       triggerToast('먼저 앱이나 윈도우 초기 설정을 선택해 주세요.');
       return;
     }
+    const ok = await copyToClipboard(oneLineCommand);
+    if (ok) {
+      triggerToast(`한 줄 명령어 복사 완료 (${selectionSummary}) — 관리자 PowerShell에 붙여넣어 실행하세요.`);
+    }
+  }, [oneLineCommand, hasAnythingSelected, selectionSummary, triggerToast]);
+
+  const handleCopyFullScript = useCallback(async () => {
+    if (!hasAnythingSelected) {
+      triggerToast('먼저 앱이나 윈도우 초기 설정을 선택해 주세요.');
+      return;
+    }
     const ok = await copyToClipboard(generatedScript);
     if (ok) {
-      triggerToast(`복사 완료 (${selectionSummary}) — 관리자 PowerShell에 붙여넣어 실행하세요.`);
+      triggerToast(`전체 스크립트 복사 완료 (${selectionSummary}) — 관리자 PowerShell에 붙여넣어 실행하세요.`);
     }
   }, [generatedScript, hasAnythingSelected, selectionSummary, triggerToast]);
 
@@ -1113,18 +1121,13 @@ export default function App() {
                 }
               >
                 <span className="text-zinc-400">$</span>
-                {heroPreview ? (
-                  <>
-                    <span className={darkMode ? 'text-zinc-200' : 'text-zinc-700'}>
-                      {heroPreview.prefix}
-                    </span>
-                    <span className="truncate font-semibold text-[#0071e3]">
-                      {heroPreview.detail}
-                    </span>
-                  </>
+                {oneLineCommand ? (
+                  <span className="truncate font-semibold text-[#0071e3]">
+                    {oneLineCommand}
+                  </span>
                 ) : (
                   <span className="truncate text-zinc-500 dark:text-zinc-400">
-                    아래에서 앱이나 프리셋을 선택하면 명령어가 생성됩니다
+                    아래에서 앱이나 프리셋을 선택하면 한 줄 명령어가 생성됩니다
                   </span>
                 )}
               </button>
@@ -1447,6 +1450,15 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    onClick={handleCopyFullScript}
+                    disabled={!hasAnythingSelected}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <IconCopy className="h-3.5 w-3.5" />
+                    <span>전체 코드 복사</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleDownloadPs1}
                     disabled={!hasAnythingSelected}
                     className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-45"
@@ -1456,6 +1468,20 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
+              {/* One-line Command Preview Bar */}
+              {oneLineCommand && (
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-black/40 px-3.5 py-2.5 font-mono text-[11px] ring-1 ring-white/10">
+                  <code className="truncate text-emerald-400">{oneLineCommand}</code>
+                  <button
+                    type="button"
+                    onClick={handleCopyCommand}
+                    className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-black transition hover:bg-zinc-200"
+                  >
+                    한 줄 복사
+                  </button>
+                </div>
+              )}
 
               {/* Script Safety Options */}
               <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] text-zinc-300">
@@ -1762,7 +1788,7 @@ export default function App() {
                 <div>
                   <p className="font-medium">{CONFIG.siteName}</p>
                   <p className="mt-1 text-[11px] opacity-80">
-                    선택한 앱·설정 정보는 외부 서버로 전송되지 않으며 브라우저와 URL에서만 처리됩니다. · 데이터 기준일: 2026-12-24
+                    선택한 앱·설정 ID는 한 줄 명령어(/i) 실행 시 스크립트 생성에만 사용되며 서버에 저장되지 않습니다. · 데이터 기준일: 2026-12-30
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-3">
@@ -2050,11 +2076,23 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={handleCopyFullScript}
+              className={
+                darkMode
+                  ? 'inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700'
+                  : 'inline-flex items-center gap-1.5 rounded-full bg-[#f5f5f7] px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-200'
+              }
+            >
+              <IconCopy className="h-3.5 w-3.5" />
+              <span>전체 코드 복사</span>
+            </button>
+            <button
+              type="button"
               onClick={handleCopyCommand}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0077ed]"
             >
               <IconCopy className="h-3.5 w-3.5" />
-              <span>명령어 복사</span>
+              <span>한 줄 복사</span>
             </button>
           </>
         }
