@@ -76,7 +76,7 @@ for (const preset of PRESETS) {
     tweakById
   });
   assert.ok(script.includes('$isAdmin ='), `Preset ${preset.id} script missing admin check`);
-  assert.ok(script.includes('$stats = @{ Ok = 0; Skipped = 0; Failed = 0 }'), `Preset ${preset.id} script missing stats`);
+  assert.ok(script.includes('$stats = @{ Ok = 0; Skipped = 0; Manual = 0; Failed = 0 }'), `Preset ${preset.id} script missing stats`);
   assert.ok(script.includes('Start-Transcript'), `Preset ${preset.id} script missing transcript`);
 }
 

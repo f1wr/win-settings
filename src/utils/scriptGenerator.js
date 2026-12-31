@@ -1,5 +1,10 @@
 import { CONFIG } from './config.js';
 
+// PowerShell 단일 따옴표 문자열 이스케이프 헬퍼 (명령 주입 방지)
+export function psQuote(value) {
+  return `'${String(value ?? '').replace(/'/g, "''")}'`;
+}
+
 export function buildSetupScript({
   selectedApps,
   selectedTweaks,
@@ -32,6 +37,15 @@ export function buildSetupScript({
     }
   });
 
+  const selectedTweakObjs = [];
+  selectedTweaks.forEach((id) => {
+    const tweak = tweakById.get(id);
+    if (tweak) selectedTweakObjs.push(tweak);
+  });
+
+  const hasHighRiskTweak = selectedTweakObjs.some((t) => t.riskLevel === 'high');
+  const needsReboot = selectedTweakObjs.some((t) => t.requiresReboot);
+
   const lines = [
     '# How to Setting my Windows · PowerShell Setup Script (관리자 권한 실행)',
     '# (.ps1 파일 실행 시 오류가 나면 먼저 Set-ExecutionPolicy RemoteSigned -Scope CurrentUser 를 실행하세요.)',
@@ -51,9 +65,10 @@ export function buildSetupScript({
     '    exit 1',
     '}',
     '',
-    '# [집계 변수] 성공 / 건너뜀 / 실패 항목 추적',
-    '$stats = @{ Ok = 0; Skipped = 0; Failed = 0 }',
-    '$failedItems = @()'
+    '# [집계 변수] 성공 / 건너뜀 / 수동 위임 / 실패 항목 추적',
+    '$stats = @{ Ok = 0; Skipped = 0; Manual = 0; Failed = 0 }',
+    '$failedItems = @()',
+    '$manualItems = @()'
   ];
 
   if (enableTranscriptLog) {
@@ -124,6 +139,23 @@ export function buildSetupScript({
     lines.push('    $script:msixDepsReady = $true');
     lines.push('}');
     lines.push('');
+    lines.push('function Invoke-WingetInstallAttempt {');
+    lines.push('    param([string[]]$WgArgs, [string]$Name, [int[]]$AlreadyInstalledCodes)');
+    lines.push('    & winget @WgArgs --silent');
+    lines.push('    $code = $LASTEXITCODE');
+    lines.push('    if ($code -eq 0) {');
+    lines.push('        Write-Host "   [완료] $Name" -ForegroundColor Green');
+    lines.push('        $stats.Ok++');
+    lines.push('        return $true');
+    lines.push('    }');
+    lines.push('    if ($code -in $AlreadyInstalledCodes) {');
+    lines.push('        Write-Host "   [건너뜀 · 이미 설치됨] $Name" -ForegroundColor DarkGray');
+    lines.push('        $stats.Skipped++');
+    lines.push('        return $true');
+    lines.push('    }');
+    lines.push('    return $false');
+    lines.push('}');
+    lines.push('');
     lines.push('$needWingetUpdate = $false');
     lines.push('if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {');
     lines.push('    $needWingetUpdate = $true');
@@ -162,9 +194,8 @@ export function buildSetupScript({
       const src = app.wingetSource || 'winget';
       const loc = app.wingetLocation || '';
       const noAdmin = app.noAdmin ? '$true' : '$false';
-      const safeName = app.name.replace(/"/g, '`"');
       lines.push(
-        `        @{ Id = "${app.wingetId}"; Name = "${safeName}"; Source = "${src}"; Location = "${loc}"; NoAdmin = ${noAdmin}; Url = "${app.url}" }`
+        `        @{ Id = ${psQuote(app.wingetId)}; Name = ${psQuote(app.name)}; Source = ${psQuote(src)}; Location = ${psQuote(loc)}; NoAdmin = ${noAdmin}; Url = ${psQuote(app.url)} }`
       );
     });
     lines.push('    )');
@@ -177,9 +208,10 @@ export function buildSetupScript({
     lines.push('        $url = $app.Url');
     lines.push('        Write-Host ">> 설치 중: $name ($id)" -ForegroundColor Cyan');
     lines.push('        if ($noAdmin) {');
-    lines.push('            Write-Host "   [일반 권한] 관리자 권한 제한 앱 -> 일반 사용자 권한 창에서 설치를 시작합니다: $name" -ForegroundColor Yellow');
+    lines.push('            Write-Host "   [일반 권한 위임] 관리자 권한 제한 앱 -> 일반 사용자 창에서 설치를 시작했습니다: $name" -ForegroundColor Yellow');
     lines.push('            runas /trustlevel:0x20000 "cmd /c winget install --id $id -e --source $src --silent --accept-package-agreements --accept-source-agreements" | Out-Null');
-    lines.push('            $stats.Skipped++');
+    lines.push('            $stats.Manual++');
+    lines.push('            $manualItems += "$name (일반 권한 별도 창 설치 확인 필요)"');
     lines.push('            continue');
     lines.push('        }');
     lines.push('        $wgArgs = @("install", "--id", $id, "-e", "--source", $src, "--accept-package-agreements", "--accept-source-agreements")');
@@ -187,35 +219,22 @@ export function buildSetupScript({
     lines.push('            New-Item -Path $loc -ItemType Directory -Force | Out-Null');
     lines.push('            $wgArgs += @("--location", $loc)');
     lines.push('        }');
-    lines.push('        & winget @wgArgs --silent');
+    lines.push('        if (Invoke-WingetInstallAttempt -WgArgs $wgArgs -Name $name -AlreadyInstalledCodes $alreadyInstalledCodes) { continue }');
     lines.push('        $code = $LASTEXITCODE');
-    lines.push('        if ($code -eq 0) {');
-    lines.push('            Write-Host "   [완료] $name" -ForegroundColor Green');
-    lines.push('            $stats.Ok++');
-    lines.push('        } elseif ($code -in $alreadyInstalledCodes) {');
-    lines.push('            Write-Host "   [건너뜀 · 이미 설치됨] $name" -ForegroundColor DarkGray');
-    lines.push('            $stats.Skipped++');
-    lines.push('        } elseif ($code -eq -1978334972) {');
+    lines.push('        if ($code -eq -1978334972) {');
     lines.push('            Write-Host "   [종속성 복구] MSIX/UWP 필수 런타임 설치 후 재시도: $name" -ForegroundColor Yellow');
     lines.push('            Install-MsixRuntimeDeps');
-    lines.push('            & winget @wgArgs --silent');
+    lines.push('            if (Invoke-WingetInstallAttempt -WgArgs $wgArgs -Name $name -AlreadyInstalledCodes $alreadyInstalledCodes) { continue }');
     lines.push('            $code = $LASTEXITCODE');
-    lines.push('            if ($code -eq 0) {');
-    lines.push('                Write-Host "   [완료] $name" -ForegroundColor Green');
-    lines.push('                $stats.Ok++');
-    lines.push('            } elseif ($code -in $alreadyInstalledCodes) {');
-    lines.push('                Write-Host "   [건너뜀 · 이미 설치됨] $name" -ForegroundColor DarkGray');
-    lines.push('                $stats.Skipped++');
-    lines.push('            } else {');
-    lines.push('                Write-Host "   [실패] $name (종료 코드: $code)" -ForegroundColor Red');
-    lines.push('                $stats.Failed++');
-    lines.push('                $failedItems += [PSCustomObject]@{ Name = $name; Code = $code; Reason = "MSIX 종속성 복구 후 실패" }');
-    lines.push('                if ($url) { Start-Process $url }');
-    lines.push('            }');
+    lines.push('            Write-Host "   [실패] $name (종료 코드: $code)" -ForegroundColor Red');
+    lines.push('            $stats.Failed++');
+    lines.push('            $failedItems += [PSCustomObject]@{ Name = $name; Code = $code; Reason = "MSIX 종속성 복구 후 실패" }');
+    lines.push('            if ($url) { Start-Process $url }');
     lines.push('        } elseif ($code -eq -1978335146) {');
-    lines.push('            Write-Host "   [일반 권한 전환] 관리자 권한 불가 -> 일반 사용자 권한으로 설치: $name" -ForegroundColor Yellow');
+    lines.push('            Write-Host "   [일반 권한 위임] 관리자 권한 불가 -> 일반 사용자 권한으로 설치: $name" -ForegroundColor Yellow');
     lines.push('            runas /trustlevel:0x20000 "cmd /c winget install --id $id -e --source $src --silent --accept-package-agreements --accept-source-agreements" | Out-Null');
-    lines.push('            $stats.Skipped++');
+    lines.push('            $stats.Manual++');
+    lines.push('            $manualItems += "$name (일반 권한 별도 창 설치 확인 필요)"');
     lines.push('        } else {');
     lines.push('            Write-Host "   [실패 -> 공식 페이지 열기] $name (종료 코드: $code)" -ForegroundColor Red');
     lines.push('            $stats.Failed++');
@@ -232,25 +251,26 @@ export function buildSetupScript({
 
   if (directApps.length > 0) {
     lines.push('');
-    lines.push(`# [2] 직접 다운로드 페이지 열기 (${directApps.length}개)`);
+    lines.push(`# [2] 직접 다운로드 / 웹 앱 페이지 열기 (${directApps.length}개)`);
     directApps.forEach((app) => {
-      const safeName = app.name.replace(/"/g, '`"');
+      const qName = psQuote(app.name);
       lines.push(`# - ${app.name}`);
       lines.push('try {');
       if (app.preCommand) {
         lines.push(`    ${app.preCommand}`);
       }
-      lines.push(`    Start-Process "${app.url}"`);
-      lines.push(`    Write-Host "   [페이지 열기] ${safeName}" -ForegroundColor Cyan`);
-      lines.push('    $stats.Skipped++');
+      lines.push(`    Start-Process ${psQuote(app.url)}`);
+      lines.push(`    Write-Host ("   [페이지 열기] " + ${qName}) -ForegroundColor Cyan`);
+      lines.push('    $stats.Manual++');
+      lines.push(`    $manualItems += (${qName} + " (브라우저 페이지 열기)")`);
       lines.push('} catch {');
       lines.push('    $stats.Failed++');
-      lines.push(`    $failedItems += [PSCustomObject]@{ Name = "${safeName} (직접 다운로드)"; Code = "OPEN_FAIL"; Reason = $_.Exception.Message }`);
+      lines.push(`    $failedItems += [PSCustomObject]@{ Name = (${qName} + " (직접 다운로드)"); Code = "OPEN_FAIL"; Reason = $_.Exception.Message }`);
       lines.push('}');
     });
   }
 
-  if (selectedTweaks.size > 0) {
+  if (selectedTweakObjs.length > 0) {
     lines.push('');
     if (enableRestorePoint) {
       lines.push('# [2.5] 레지스트리 변경 전 시스템 복원 지점 생성 시도');
@@ -258,45 +278,56 @@ export function buildSetupScript({
       lines.push('    Checkpoint-Computer -Description "Before win-settings tweaks" -RestorePointType MODIFY_SETTINGS -ErrorAction Stop | Out-Null');
       lines.push('    Write-Host "[백업] 시스템 복원 지점을 생성했습니다." -ForegroundColor Green');
       lines.push('} catch {');
-      lines.push('    Write-Host "[안내] 복원 지점 생성을 건너뛰었습니다 (시스템 보호 비활성화 등): $($_.Exception.Message)" -ForegroundColor DarkGray');
+      lines.push('    Write-Host "[안내] 복원 지점 생성을 건너뛰었습니다 (시스템 보호 비활성화 등): $($_.Exception.Message)" -ForegroundColor Yellow');
+      if (hasHighRiskTweak) {
+        lines.push('    Write-Host "[주의] 주의가 필요한 시스템/보안 트윅이 포함되어 있습니다." -ForegroundColor Yellow');
+        lines.push('    Read-Host "복원 지점 없이 계속 진행하려면 Enter, 중단하려면 Ctrl+C 를 누르세요"');
+      }
       lines.push('}');
       lines.push('');
     }
-    lines.push(`# [3] 윈도우 초기 설정 적용 (${selectedTweaks.size}개)`);
-    let needsRestart = false;
+    lines.push(`# [3] 윈도우 초기 설정 적용 (${selectedTweakObjs.length}개)`);
+    const needsRestart = selectedTweakObjs.some((t) => t.explorerRestart);
+    if (needsRestart) lines.push('try {');
+    const pad = needsRestart ? '    ' : '';
 
-    selectedTweaks.forEach((id) => {
-      const tweak = tweakById.get(id);
-      if (!tweak) return;
-      if (tweak.explorerRestart) needsRestart = true;
-      const safeTitle = tweak.title.replace(/"/g, '`"');
-      lines.push(`# - ${tweak.title}`);
-      lines.push('try {');
-      lines.push('    $global:LASTEXITCODE = 0');
+    selectedTweakObjs.forEach((tweak) => {
+      const qTitle = psQuote(tweak.title);
+      lines.push(`${pad}# - ${tweak.title}`);
+      lines.push(`${pad}try {`);
+      lines.push(`${pad}    $global:LASTEXITCODE = 0`);
+      lines.push(`${pad}    $errBefore = $Error.Count`);
       tweak.commands.forEach((cmd) => {
-        lines.push(`    ${cmd}`);
-        lines.push('    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "외부 명령 종료 코드: $LASTEXITCODE" }');
+        lines.push(`${pad}    ${cmd}`);
+        lines.push(`${pad}    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "외부 명령 종료 코드: $LASTEXITCODE" }`);
       });
-      lines.push(`    Write-Host "   [설정 완료] ${safeTitle}" -ForegroundColor Green`);
-      lines.push('    $stats.Ok++');
-      lines.push('} catch {');
-      lines.push(`    Write-Host "   [설정 실패] ${safeTitle}: $($_.Exception.Message)" -ForegroundColor Red`);
-      lines.push('    $stats.Failed++');
-      lines.push(`    $failedItems += [PSCustomObject]@{ Name = "${safeTitle}"; Code = "TWEAK_FAIL"; Reason = $_.Exception.Message }`);
-      lines.push('}');
+      lines.push(`${pad}    if ($Error.Count -gt $errBefore) { throw $Error[0].Exception.Message }`);
+      lines.push(`${pad}    Write-Host ("   [설정 완료] " + ${qTitle}) -ForegroundColor Green`);
+      lines.push(`${pad}    $stats.Ok++`);
+      lines.push(`${pad}} catch {`);
+      lines.push(`${pad}    Write-Host ("   [설정 실패] " + ${qTitle} + ": " + $_.Exception.Message) -ForegroundColor Red`);
+      lines.push(`${pad}    $stats.Failed++`);
+      lines.push(`${pad}    $failedItems += [PSCustomObject]@{ Name = ${qTitle}; Code = "TWEAK_FAIL"; Reason = $_.Exception.Message }`);
+      lines.push(`${pad}}`);
     });
 
     if (needsRestart) {
-      lines.push('');
-      lines.push('# 탐색기 및 작업 표시줄 변경 사항 즉시 반영');
-      lines.push('Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue');
+      lines.push('} finally {');
+      lines.push('    # 탐색기 및 작업 표시줄 변경 사항 즉시 반영 (오류 여부와 무관하게 실행)');
+      lines.push('    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue');
+      lines.push('}');
     }
   }
 
   lines.push('');
   lines.push('Write-Host ""');
   lines.push('Write-Host "=== 작업 결과 요약 ===" -ForegroundColor Cyan');
-  lines.push('Write-Host "성공: $($stats.Ok)건 | 건너뜀/수동 열기: $($stats.Skipped)건 | 실패: $($stats.Failed)건" -ForegroundColor $(if ($stats.Failed -gt 0) { "Yellow" } else { "Green" })');
+  lines.push('Write-Host "성공: $($stats.Ok)건 | 건너뜀: $($stats.Skipped)건 | 수동 확인: $($stats.Manual)건 | 실패: $($stats.Failed)건" -ForegroundColor $(if ($stats.Failed -gt 0) { "Yellow" } else { "Green" })');
+  lines.push('if ($manualItems.Count -gt 0) {');
+  lines.push('    Write-Host ""');
+  lines.push('    Write-Host ">> 별도 확인이 필요한 항목:" -ForegroundColor Yellow');
+  lines.push('    foreach ($m in $manualItems) { Write-Host "   - $m" -ForegroundColor Yellow }');
+  lines.push('}');
   lines.push('if ($failedItems.Count -gt 0) {');
   lines.push('    Write-Host ""');
   lines.push('    Write-Host ">> 실패한 항목:" -ForegroundColor Red');
@@ -304,6 +335,10 @@ export function buildSetupScript({
   lines.push('        Write-Host "   - $($f.Name) [코드: $($f.Code)] $($f.Reason)" -ForegroundColor Red');
   lines.push('    }');
   lines.push('}');
+  if (needsReboot) {
+    lines.push('Write-Host ""');
+    lines.push('Write-Host "[안내] 선택한 설정 중 재부팅이 필요한 항목이 있습니다. 작업 마무리 후 PC를 재부팅해 주세요." -ForegroundColor Yellow');
+  }
 
   if (enableTranscriptLog) {
     lines.push('try { Stop-Transcript | Out-Null } catch {}');

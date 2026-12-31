@@ -146,31 +146,49 @@ function getInitialDarkMode() {
 function getInitialSelection() {
   try {
     const params = new URLSearchParams(window.location.search);
+    const presetParam = params.get('preset');
     const appsParam = params.get('apps');
     const tweaksParam = params.get('tweaks');
+
+    let droppedCount = 0;
+    const apps = new Set();
+    const tweaks = new Set();
+    let preset = null;
+
+    if (presetParam) {
+      const matched = PRESETS.find((p) => p.id === presetParam.trim());
+      if (matched) {
+        preset = matched.id;
+        matched.apps.filter((id) => APP_BY_ID.has(id)).forEach((id) => apps.add(id));
+        matched.tweaks.filter((id) => TWEAK_BY_ID.has(id)).forEach((id) => tweaks.add(id));
+      } else {
+        droppedCount += 1;
+      }
+    }
+
     if (appsParam !== null || tweaksParam !== null) {
       const rawApps = appsParam ? appsParam.split(',').filter(Boolean) : [];
       const rawTweaks = tweaksParam ? tweaksParam.split(',').filter(Boolean) : [];
       const validApps = rawApps.filter((id) => APP_BY_ID.has(id));
       const validTweaks = rawTweaks.filter((id) => TWEAK_BY_ID.has(id));
-      const droppedCount =
+      droppedCount +=
         rawApps.length - validApps.length + (rawTweaks.length - validTweaks.length);
-      return {
-        apps: new Set(validApps),
-        tweaks: new Set(validTweaks),
-        preset: null,
-        droppedCount
-      };
+      validApps.forEach((id) => apps.add(id));
+      validTweaks.forEach((id) => tweaks.add(id));
+      if (appsParam !== null || tweaksParam !== null) {
+        preset = null;
+      }
     }
+
+    return { apps, tweaks, preset, droppedCount };
   } catch {
-    // 무시
+    return {
+      apps: new Set(),
+      tweaks: new Set(),
+      preset: null,
+      droppedCount: 0
+    };
   }
-  return {
-    apps: new Set(),
-    tweaks: new Set(),
-    preset: null,
-    droppedCount: 0
-  };
 }
 
 function getInitialRouteAndSpecs() {
@@ -429,11 +447,20 @@ export default function App() {
     setPresetPreviewExpanded(false);
     setSelectedTweaks((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+        const tw = TWEAK_BY_ID.get(id);
+        if (tw?.riskLevel === 'high') {
+          triggerToast(
+            `주의: '${tw.title}'은 시스템/보안 설정을 변경합니다.${tw.requiresReboot ? ' 적용 후 재부팅이 필요합니다.' : ''}`
+          );
+        }
+      }
       return next;
     });
-  }, []);
+  }, [triggerToast]);
 
   const applyPreset = useCallback(
     (preset) => {

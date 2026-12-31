@@ -61,7 +61,7 @@
 * **유연한 스크립트 출력:** 한 줄 실행 명령어(`irm "https://win-settings.vercel.app/i?..." | iex`) 복사, 전체 스크립트 복사, UTF-8 BOM 포함 `.ps1` 파일 다운로드 + 실행 정책 안내 모달 제공
   * 프리셋 단축 예시: `irm "https://win-settings.vercel.app/i?preset=gaming" | iex`
   * Vercel Serverless Function(`api/install.js`)이 등록된 앱·트윅 ID만 화이트리스트 검증해 실시간 생성 (별도 저장 없음)
-* **URL 설정 공유:** 현재 선택한 앱과 트윅 구성을 링크 하나로 그대로 공유
+* **URL 설정 공유:** 현재 선택한 앱과 트윅 구성 또는 프리셋(`?preset=gaming`)을 링크 하나로 그대로 공유
 * **다크 모드 & 단축키:** 라이트/다크 테마 전환, `Ctrl K` / `/` 빠른 검색(한글 별칭·초성 포함) 지원
 * **보조 도구 연결:** Windows/Office 인증, Adobe GenP 가이드, Malware Zero Kit, 구라 제거기 빠른 이동
 

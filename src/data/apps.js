@@ -1,5 +1,5 @@
 // ============================================================================
-// 2. 정적 데이터 정의 (10개 카테고리 · 84개 앱 · 18개 윈도우 초기 설정)
+// 2. 정적 데이터 정의 (10개 카테고리 · 83개 앱 · 18개 윈도우 초기 설정)
 // ============================================================================
 export const CATEGORIES = [
   {
@@ -1405,6 +1405,7 @@ export const RAW_TWEAKS = [
     title: '윈도우 업데이트 3000년까지 일시 정지',
     description: '수동으로 업데이트 재개를 누르거나 재설치하기 전까지 자동 업데이트를 차단합니다.',
     explorerRestart: false,
+    riskLevel: 'high',
     commands: [
       '$wuPath = "HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings"',
       'New-Item -Path $wuPath -Force | Out-Null',
@@ -1422,6 +1423,8 @@ export const RAW_TWEAKS = [
     title: 'HVCI (메모리 무결성) 강제 활성화',
     description: '디펜더가 제거된 트윅 윈도우 환경에서 레지스트리로 VBS 및 HVCI를 강제 활성화합니다.',
     explorerRestart: false,
+    riskLevel: 'high',
+    requiresReboot: true,
     commands: [
       'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard" /v "EnableVirtualizationBasedSecurity" /t REG_DWORD /d 1 /f',
       'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard" /v "RequirePlatformSecurityFeatures" /t REG_DWORD /d 1 /f',
