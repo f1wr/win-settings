@@ -149,11 +149,13 @@ function getInitialSelection() {
     const presetParam = params.get('preset');
     const appsParam = params.get('apps');
     const tweaksParam = params.get('tweaks');
+    const actParam = params.get('act');
 
     let droppedCount = 0;
     const apps = new Set();
     const tweaks = new Set();
     let preset = null;
+    const includeActivation = actParam === '1';
 
     if (presetParam) {
       const matched = PRESETS.find((p) => p.id === presetParam.trim());
@@ -180,12 +182,13 @@ function getInitialSelection() {
       }
     }
 
-    return { apps, tweaks, preset, droppedCount };
+    return { apps, tweaks, preset, includeActivation, droppedCount };
   } catch {
     return {
       apps: new Set(),
       tweaks: new Set(),
       preset: null,
+      includeActivation: false,
       droppedCount: 0
     };
   }
@@ -249,7 +252,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const [showActivationModal, setShowActivationModal] = useState(false);
-  const [includeActivation, setIncludeActivation] = useState(false);
+  const [includeActivation, setIncludeActivation] = useState(initial.includeActivation);
   const [showScriptModal, setShowScriptModal] = useState(false);
   const [showPs1GuideModal, setShowPs1GuideModal] = useState(false);
   const [showSelectionPanel, setShowSelectionPanel] = useState(false);
@@ -365,11 +368,16 @@ export default function App() {
       } else {
         url.searchParams.delete('tweaks');
       }
+      if (includeActivation) {
+        url.searchParams.set('act', '1');
+      } else {
+        url.searchParams.delete('act');
+      }
       window.history.replaceState({}, '', url.toString());
     } catch {
       // 무시
     }
-  }, [activePage, selectedApps, selectedTweaks]);
+  }, [activePage, selectedApps, selectedTweaks, includeActivation]);
 
   // 단축키: Ctrl+K / /, ESC
   useEffect(() => {
@@ -1944,6 +1952,31 @@ export default function App() {
         }
       >
         <div ref={selectionListRef} className="max-h-96 space-y-4 overflow-y-auto pr-1 text-xs">
+          {includeActivation && (
+            <div>
+              <h4 className="mb-2 font-bold text-indigo-600 dark:text-indigo-400">
+                Windows / Office 정품 인증 (MAS)
+              </h4>
+              <span
+                className={
+                  darkMode
+                    ? 'inline-flex items-center gap-1.5 rounded-full bg-indigo-950/40 px-2.5 py-1 text-indigo-200 ring-1 ring-indigo-500/30'
+                    : 'inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-900 ring-1 ring-indigo-200'
+                }
+              >
+                <span># [0] 인증 명령어 포함됨</span>
+                <button
+                  type="button"
+                  data-remove-btn="true"
+                  aria-label="정품 인증 포함 해제"
+                  onClick={() => setIncludeActivation(false)}
+                  className="text-indigo-500 hover:text-rose-500"
+                >
+                  <IconX className="h-3 w-3" />
+                </button>
+              </span>
+            </div>
+          )}
           {wingetAppList.length > 0 && (
             <div>
               <h4 className="mb-2 font-bold text-[#0071e3]">
@@ -2072,11 +2105,35 @@ export default function App() {
           <input
             type="checkbox"
             checked={includeActivation}
-            onChange={(e) => setIncludeActivation(e.target.checked)}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setIncludeActivation(checked);
+              triggerToast(
+                checked
+                  ? '통합 PowerShell 스크립트와 한 줄 명령어(?act=1)에 인증 단계가 포함되었습니다.'
+                  : '통합 PowerShell 스크립트에서 인증 단계가 제외되었습니다.'
+              );
+            }}
             className="h-4 w-4 rounded accent-[#0071e3]"
           />
-          <span>생성되는 통합 PowerShell 스크립트 최상단에도 함께 포함</span>
+          <span>통합 PowerShell 스크립트(한 줄 명령어 포함)의 첫 작업([0])으로 함께 포함</span>
         </label>
+
+        {includeActivation && (
+          <div
+            className={
+              darkMode
+                ? 'mt-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2.5 text-[11px] text-emerald-300'
+                : 'mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[11px] text-emerald-800'
+            }
+          >
+            <p className="font-semibold">포함됨 · 한 줄 명령어와 전체 스크립트에 모두 반영되었습니다.</p>
+            <code className="mt-1 block truncate font-mono opacity-90">{oneLineCommand}</code>
+            <p className="mt-1 opacity-80">
+              ※ 스크립트 안의 <code>irm https://get.activated.win | iex</code>는 대화형 메뉴이므로, 메뉴를 마친 뒤 다음 앱 설치·트윅이 진행됩니다.
+            </p>
+          </div>
+        )}
       </Modal>
 
       {/* MODAL: 전체 PowerShell 스크립트 미리보기 */}
