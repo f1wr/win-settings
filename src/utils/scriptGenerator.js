@@ -172,7 +172,7 @@ export function buildSetupScript({
     lines.push('            if ($Url) { Start-Process $Url }');
     lines.push('        }');
     lines.push('    } catch {');
-    lines.push('        Write-Host "   [실패/취소 · 일반 권한] $Name: $($_.Exception.Message)" -ForegroundColor Red');
+    lines.push('        Write-Host "   [실패/취소 · 일반 권한] ${Name}: $($_.Exception.Message)" -ForegroundColor Red');
     lines.push('        $stats.Failed++');
     lines.push('        $failedItems += [PSCustomObject]@{ Name = $Name; Code = "RUNAS_FAIL"; Reason = $_.Exception.Message }');
     lines.push('        if ($Url) { Start-Process $Url }');

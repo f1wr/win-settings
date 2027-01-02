@@ -27,6 +27,7 @@ test('buildSetupScript includes Invoke-WingetInstallAttempt, standard user wait,
   assert.ok(script.includes('$errBefore = $Error.Count'));
   assert.ok(script.includes('finally {'));
   assert.ok(script.includes('Start-Process explorer.exe'));
+  assert.ok(!script.includes('$Name:'), 'unsafe $Name: variable reference detected');
 });
 
 test('buildSetupScript warns on high-risk and reboot-required tweaks', () => {
