@@ -150,12 +150,16 @@ function getInitialSelection() {
     const appsParam = params.get('apps');
     const tweaksParam = params.get('tweaks');
     const actParam = params.get('act');
+    const logParam = params.get('log');
+    const rpParam = params.get('rp');
 
     let droppedCount = 0;
     const apps = new Set();
     const tweaks = new Set();
     let preset = null;
     const includeActivation = actParam === '1';
+    const enableTranscriptLog = logParam !== '0';
+    const enableRestorePoint = rpParam !== '0';
 
     if (presetParam) {
       const matched = PRESETS.find((p) => p.id === presetParam.trim());
@@ -182,13 +186,23 @@ function getInitialSelection() {
       }
     }
 
-    return { apps, tweaks, preset, includeActivation, droppedCount };
+    return {
+      apps,
+      tweaks,
+      preset,
+      includeActivation,
+      enableTranscriptLog,
+      enableRestorePoint,
+      droppedCount
+    };
   } catch {
     return {
       apps: new Set(),
       tweaks: new Set(),
       preset: null,
       includeActivation: false,
+      enableTranscriptLog: true,
+      enableRestorePoint: true,
       droppedCount: 0
     };
   }
@@ -257,8 +271,8 @@ export default function App() {
   const [showPs1GuideModal, setShowPs1GuideModal] = useState(false);
   const [showSelectionPanel, setShowSelectionPanel] = useState(false);
   const [showFullTerminal, setShowFullTerminal] = useState(false);
-  const [enableRestorePoint, setEnableRestorePoint] = useState(true);
-  const [enableTranscriptLog, setEnableTranscriptLog] = useState(true);
+  const [enableRestorePoint, setEnableRestorePoint] = useState(initial.enableRestorePoint);
+  const [enableTranscriptLog, setEnableTranscriptLog] = useState(initial.enableTranscriptLog);
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -373,11 +387,21 @@ export default function App() {
       } else {
         url.searchParams.delete('act');
       }
+      if (!enableTranscriptLog) {
+        url.searchParams.set('log', '0');
+      } else {
+        url.searchParams.delete('log');
+      }
+      if (!enableRestorePoint) {
+        url.searchParams.set('rp', '0');
+      } else {
+        url.searchParams.delete('rp');
+      }
       window.history.replaceState({}, '', url.toString());
     } catch {
       // 무시
     }
-  }, [activePage, selectedApps, selectedTweaks, includeActivation]);
+  }, [activePage, selectedApps, selectedTweaks, includeActivation, enableTranscriptLog, enableRestorePoint]);
 
   // 단축키: Ctrl+K / /, ESC
   useEffect(() => {
@@ -507,17 +531,31 @@ export default function App() {
     if (typeof presetSnapshot.includeActivation === 'boolean') {
       setIncludeActivation(presetSnapshot.includeActivation);
     }
+    if (typeof presetSnapshot.enableTranscriptLog === 'boolean') {
+      setEnableTranscriptLog(presetSnapshot.enableTranscriptLog);
+    }
+    if (typeof presetSnapshot.enableRestorePoint === 'boolean') {
+      setEnableRestorePoint(presetSnapshot.enableRestorePoint);
+    }
     setPresetSnapshot(null);
     triggerToast('이전 선택 상태로 되돌렸습니다.');
   }, [presetSnapshot, triggerToast]);
 
   const clearAll = useCallback(() => {
-    if (selectedApps.size > 0 || selectedTweaks.size > 0 || includeActivation) {
+    if (
+      selectedApps.size > 0 ||
+      selectedTweaks.size > 0 ||
+      includeActivation ||
+      !enableTranscriptLog ||
+      !enableRestorePoint
+    ) {
       setPresetSnapshot({
         apps: new Set(selectedApps),
         tweaks: new Set(selectedTweaks),
         preset: activePreset,
         includeActivation,
+        enableTranscriptLog,
+        enableRestorePoint,
         label: '전체 초기화'
       });
     }
@@ -527,8 +565,18 @@ export default function App() {
     setSelectedApps(new Set());
     setSelectedTweaks(new Set());
     setIncludeActivation(false);
+    setEnableTranscriptLog(true);
+    setEnableRestorePoint(true);
     triggerToast('선택이 초기화되었습니다. 되돌리기(Undo)로 복원할 수 있습니다.');
-  }, [selectedApps, selectedTweaks, activePreset, includeActivation, triggerToast]);
+  }, [
+    selectedApps,
+    selectedTweaks,
+    activePreset,
+    includeActivation,
+    enableTranscriptLog,
+    enableRestorePoint,
+    triggerToast
+  ]);
 
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
@@ -1866,7 +1914,7 @@ export default function App() {
 
             <div className={darkMode ? 'h-4 w-px bg-zinc-700' : 'h-4 w-px bg-zinc-200'} />
 
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={handleShareLink}
@@ -1874,11 +1922,11 @@ export default function App() {
                 aria-label="설정 링크 공유"
                 className={
                   darkMode
-                    ? 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-zinc-800'
-                    : 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-600 transition hover:bg-[#f5f5f7]'
+                    ? 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-zinc-300 transition hover:bg-zinc-800'
+                    : 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-zinc-600 transition hover:bg-[#f5f5f7]'
                 }
               >
-                <IconLink className="h-3.5 w-3.5" />
+                <IconLink className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">공유</span>
               </button>
               <button
@@ -1888,11 +1936,11 @@ export default function App() {
                 aria-label="전체 스크립트 미리보기"
                 className={
                   darkMode
-                    ? 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-zinc-800'
-                    : 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-600 transition hover:bg-[#f5f5f7]'
+                    ? 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-zinc-300 transition hover:bg-zinc-800'
+                    : 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-zinc-600 transition hover:bg-[#f5f5f7]'
                 }
               >
-                <IconCode className="h-3.5 w-3.5" />
+                <IconCode className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">스크립트</span>
               </button>
               <button
@@ -1902,11 +1950,11 @@ export default function App() {
                 aria-label="선택 초기화"
                 className={
                   darkMode
-                    ? 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-400 transition hover:bg-red-500/15 hover:text-red-400'
-                    : 'inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-zinc-500 transition hover:bg-red-50 hover:text-red-600'
+                    ? 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-zinc-400 transition hover:bg-red-500/15 hover:text-red-400'
+                    : 'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[11px] font-medium whitespace-nowrap text-zinc-500 transition hover:bg-red-50 hover:text-red-600'
                 }
               >
-                <IconX className="h-3.5 w-3.5" />
+                <IconX className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">초기화</span>
               </button>
             </div>
