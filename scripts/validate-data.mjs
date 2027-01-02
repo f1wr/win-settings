@@ -12,6 +12,8 @@ const catIds = new Set(CATEGORIES.map((c) => c.id));
 const appIds = new Set();
 const wingetIds = new Set();
 const tweakIds = new Set();
+const presetIds = new Set();
+const ALLOWED_RISK_LEVELS = new Set(['low', 'medium', 'high']);
 
 function assertValidUrl(url, label) {
   assert.ok(url && typeof url === 'string', `${label}: URL missing`);
@@ -27,6 +29,15 @@ function assertValidUrl(url, label) {
   );
 }
 
+function assertUniqueIds(items, label) {
+  const seen = new Set();
+  for (const item of items) {
+    assert.ok(item.id && typeof item.id === 'string', `${label}: missing id`);
+    assert.ok(!seen.has(item.id), `${label}: duplicate id "${item.id}"`);
+    seen.add(item.id);
+  }
+}
+
 for (const app of RAW_APPS) {
   assert.ok(app.id && app.name && app.category, `App missing required fields: ${JSON.stringify(app)}`);
   assert.ok(!appIds.has(app.id), `Duplicate app id: ${app.id}`);
@@ -34,7 +45,9 @@ for (const app of RAW_APPS) {
   assert.ok(catIds.has(app.category), `App ${app.id} has unknown category: ${app.category}`);
   assertValidUrl(app.url, `App ${app.id}`);
 
-  if (app.type !== 'direct') {
+  if (app.type === 'direct') {
+    assert.ok(app.url, `Direct app ${app.id} must have url`);
+  } else {
     assert.ok(app.wingetId, `App ${app.id} missing wingetId`);
     assert.ok(!wingetIds.has(app.wingetId), `Duplicate wingetId: ${app.wingetId}`);
     wingetIds.add(app.wingetId);
@@ -45,10 +58,19 @@ for (const tweak of RAW_TWEAKS) {
   assert.ok(tweak.id && tweak.title, `Tweak missing required fields: ${JSON.stringify(tweak)}`);
   assert.ok(!tweakIds.has(tweak.id), `Duplicate tweak id: ${tweak.id}`);
   assert.ok(Array.isArray(tweak.commands) && tweak.commands.length > 0, `Tweak ${tweak.id} has empty commands`);
+  if (tweak.riskLevel !== undefined) {
+    assert.ok(ALLOWED_RISK_LEVELS.has(tweak.riskLevel), `Tweak ${tweak.id} invalid riskLevel: ${tweak.riskLevel}`);
+  }
+  if (tweak.requiresReboot !== undefined) {
+    assert.equal(typeof tweak.requiresReboot, 'boolean', `Tweak ${tweak.id} requiresReboot must be boolean`);
+  }
   tweakIds.add(tweak.id);
 }
 
 for (const preset of PRESETS) {
+  assert.ok(preset.id && typeof preset.id === 'string', 'Preset missing id');
+  assert.ok(!presetIds.has(preset.id), `Duplicate preset id: ${preset.id}`);
+  presetIds.add(preset.id);
   for (const id of preset.apps) {
     assert.ok(appIds.has(id), `Preset ${preset.id} references unknown app: ${id}`);
   }
@@ -56,6 +78,10 @@ for (const preset of PRESETS) {
     assert.ok(tweakIds.has(id), `Preset ${preset.id} references unknown tweak: ${id}`);
   }
 }
+
+assertUniqueIds(DRIVER_ESSENTIALS, 'DRIVER_ESSENTIALS');
+assertUniqueIds(MOTHERBOARD_VENDORS, 'MOTHERBOARD_VENDORS');
+assertUniqueIds(DRIVER_UTILITIES, 'DRIVER_UTILITIES');
 
 for (const method of INSTALL_METHODS) {
   for (const link of method.links) assertValidUrl(link.url, `InstallMethod ${method.id}`);

@@ -12,18 +12,21 @@ test('psQuote safely wraps single-quoted PowerShell strings', () => {
   assert.equal(psQuote('$env:TEMP'), "'$env:TEMP'");
 });
 
-test('buildSetupScript includes Invoke-WingetInstallAttempt and Manual stats', () => {
+test('buildSetupScript includes Invoke-WingetInstallAttempt, standard user wait, and Manual stats', () => {
   const script = buildSetupScript({
     selectedApps: new Set(['google-chrome', 'steam']),
-    selectedTweaks: new Set(['fileExt']),
+    selectedTweaks: new Set(['fileExt', 'classicContextMenu']),
     includeActivation: false,
     appById: APP_BY_ID,
     tweakById: TWEAK_BY_ID
   });
   assert.ok(script.includes('function Invoke-WingetInstallAttempt'));
+  assert.ok(script.includes('function Invoke-StandardUserWinget'));
+  assert.ok(script.includes('-Wait -PassThru'));
   assert.ok(script.includes('Manual = 0'));
   assert.ok(script.includes('$errBefore = $Error.Count'));
   assert.ok(script.includes('finally {'));
+  assert.ok(script.includes('Start-Process explorer.exe'));
 });
 
 test('buildSetupScript warns on high-risk and reboot-required tweaks', () => {

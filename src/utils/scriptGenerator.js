@@ -156,6 +156,29 @@ export function buildSetupScript({
     lines.push('    return $false');
     lines.push('}');
     lines.push('');
+    lines.push('function Invoke-StandardUserWinget {');
+    lines.push('    param([string]$Id, [string]$Name, [string]$Src, [string]$Url)');
+    lines.push('    Write-Host "   [일반 권한 순차 실행] $Name 설치 창이 종료될 때까지 대기합니다..." -ForegroundColor Yellow');
+    lines.push('    try {');
+    lines.push('        $cmdLine = "/c winget install --id $Id -e --source $Src --silent --accept-package-agreements --accept-source-agreements"');
+    lines.push('        $proc = Start-Process -FilePath "runas.exe" -ArgumentList @("/trustlevel:0x20000", "`"cmd $cmdLine`"") -Wait -PassThru -ErrorAction Stop');
+    lines.push('        if ($proc.ExitCode -eq 0) {');
+    lines.push('            Write-Host "   [완료 · 일반 권한] $Name" -ForegroundColor Green');
+    lines.push('            $stats.Ok++');
+    lines.push('        } else {');
+    lines.push('            Write-Host "   [실패/취소 · 일반 권한] $Name (종료 코드: $($proc.ExitCode))" -ForegroundColor Red');
+    lines.push('            $stats.Failed++');
+    lines.push('            $failedItems += [PSCustomObject]@{ Name = $Name; Code = $proc.ExitCode; Reason = "일반 권한 설치 실패 또는 취소" }');
+    lines.push('            if ($Url) { Start-Process $Url }');
+    lines.push('        }');
+    lines.push('    } catch {');
+    lines.push('        Write-Host "   [실패/취소 · 일반 권한] $Name: $($_.Exception.Message)" -ForegroundColor Red');
+    lines.push('        $stats.Failed++');
+    lines.push('        $failedItems += [PSCustomObject]@{ Name = $Name; Code = "RUNAS_FAIL"; Reason = $_.Exception.Message }');
+    lines.push('        if ($Url) { Start-Process $Url }');
+    lines.push('    }');
+    lines.push('}');
+    lines.push('');
     lines.push('$needWingetUpdate = $false');
     lines.push('if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {');
     lines.push('    $needWingetUpdate = $true');
@@ -208,10 +231,7 @@ export function buildSetupScript({
     lines.push('        $url = $app.Url');
     lines.push('        Write-Host ">> 설치 중: $name ($id)" -ForegroundColor Cyan');
     lines.push('        if ($noAdmin) {');
-    lines.push('            Write-Host "   [일반 권한 위임] 관리자 권한 제한 앱 -> 일반 사용자 창에서 설치를 시작했습니다: $name" -ForegroundColor Yellow');
-    lines.push('            runas /trustlevel:0x20000 "cmd /c winget install --id $id -e --source $src --silent --accept-package-agreements --accept-source-agreements" | Out-Null');
-    lines.push('            $stats.Manual++');
-    lines.push('            $manualItems += "$name (일반 권한 별도 창 설치 확인 필요)"');
+    lines.push('            Invoke-StandardUserWinget -Id $id -Name $name -Src $src -Url $url');
     lines.push('            continue');
     lines.push('        }');
     lines.push('        $wgArgs = @("install", "--id", $id, "-e", "--source", $src, "--accept-package-agreements", "--accept-source-agreements")');
@@ -231,10 +251,7 @@ export function buildSetupScript({
     lines.push('            $failedItems += [PSCustomObject]@{ Name = $name; Code = $code; Reason = "MSIX 종속성 복구 후 실패" }');
     lines.push('            if ($url) { Start-Process $url }');
     lines.push('        } elseif ($code -eq -1978335146) {');
-    lines.push('            Write-Host "   [일반 권한 위임] 관리자 권한 불가 -> 일반 사용자 권한으로 설치: $name" -ForegroundColor Yellow');
-    lines.push('            runas /trustlevel:0x20000 "cmd /c winget install --id $id -e --source $src --silent --accept-package-agreements --accept-source-agreements" | Out-Null');
-    lines.push('            $stats.Manual++');
-    lines.push('            $manualItems += "$name (일반 권한 별도 창 설치 확인 필요)"');
+    lines.push('            Invoke-StandardUserWinget -Id $id -Name $name -Src $src -Url $url');
     lines.push('        } else {');
     lines.push('            Write-Host "   [실패 -> 공식 페이지 열기] $name (종료 코드: $code)" -ForegroundColor Red');
     lines.push('            $stats.Failed++');
@@ -298,6 +315,7 @@ export function buildSetupScript({
       lines.push(`${pad}    $global:LASTEXITCODE = 0`);
       lines.push(`${pad}    $errBefore = $Error.Count`);
       tweak.commands.forEach((cmd) => {
+        lines.push(`${pad}    $global:LASTEXITCODE = 0`);
         lines.push(`${pad}    ${cmd}`);
         lines.push(`${pad}    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "외부 명령 종료 코드: $LASTEXITCODE" }`);
       });
@@ -313,8 +331,12 @@ export function buildSetupScript({
 
     if (needsRestart) {
       lines.push('} finally {');
-      lines.push('    # 탐색기 및 작업 표시줄 변경 사항 즉시 반영 (오류 여부와 무관하게 실행)');
+      lines.push('    # 탐색기 및 작업 표시줄 변경 사항 즉시 반영 (AutoRestartShell 비활성 환경 대응)');
       lines.push('    Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue');
+      lines.push('    Start-Sleep -Milliseconds 800');
+      lines.push('    if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) {');
+      lines.push('        Start-Process explorer.exe');
+      lines.push('    }');
       lines.push('}');
     }
   }

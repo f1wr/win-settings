@@ -7,5 +7,6 @@ export const CONFIG = {
   ps1PolicyCmd: 'Set-ExecutionPolicy RemoteSigned -Scope CurrentUser',
   genpUrl: 'https://wiki.dbzer0.com/genp-guides/',
   mzkUrl: 'https://malzero.xyz/download',
-  guraUrl: 'https://teus.me'
+  guraUrl: 'https://teus.me',
+  dataUpdatedAt: '2027-01-02'
 };

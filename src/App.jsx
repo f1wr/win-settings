@@ -1358,8 +1358,8 @@ export default function App() {
                 )}
               </div>
 
-              {/* Preset Detail / Preview Area (최소 높이 예약으로 레이아웃 흔들림 방지) */}
-              <div className="flex min-h-[3.5rem] w-full max-w-2xl items-start justify-center">
+              {/* Preset Detail / Preview Area (최소 높이 예약 + 헤더 가림 방지) */}
+              <div className="flex min-h-[3.5rem] w-full max-w-2xl scroll-mt-24 items-start justify-center pt-1">
                 {previewPresetObj ? (
                   <div
                     className={
@@ -1591,8 +1591,8 @@ export default function App() {
               <pre
                 className={
                   showFullTerminal
-                    ? 'mt-4 max-h-96 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
-                    : 'mt-4 max-h-36 overflow-auto font-mono text-xs leading-relaxed text-zinc-200'
+                    ? 'mt-4 max-h-[60vh] overflow-auto rounded-xl bg-black/30 p-3 pb-10 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-zinc-200'
+                    : 'mt-4 max-h-36 overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-zinc-200'
                 }
               >
                 <code>{generatedScript}</code>
@@ -1871,7 +1871,7 @@ export default function App() {
                 <div>
                   <p className="font-medium">{CONFIG.siteName}</p>
                   <p className="mt-1 text-[11px] opacity-80">
-                    선택한 앱·설정 ID는 한 줄 명령어(/i) 실행 시 스크립트 생성에만 사용되며 서버에 저장되지 않습니다. · 데이터 기준일: 2026-12-30
+                    선택한 앱·설정 ID는 한 줄 명령어(/i) 실행 시 스크립트 생성에만 사용되며 서버에 저장되지 않습니다. · 데이터 기준일: {CONFIG.dataUpdatedAt}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-3">
@@ -2229,7 +2229,7 @@ export default function App() {
           </>
         }
       >
-        <pre className="max-h-96 overflow-auto rounded-2xl bg-[#111113] p-4 font-mono text-xs leading-relaxed text-zinc-200">
+        <pre className="max-h-[60vh] overflow-auto rounded-2xl bg-[#111113] p-4 pb-8 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap text-zinc-200">
           <code>{generatedScript}</code>
         </pre>
       </Modal>

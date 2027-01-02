@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
+    "test": "node --test src/utils/search.test.mjs src/utils/scriptGenerator.test.mjs api/install.test.mjs",
     "validate": "node scripts/validate-data.mjs",
     "preview": "vite preview"
   },
