@@ -141,7 +141,7 @@ export function buildSetupScript({
     lines.push('');
     lines.push('function Invoke-WingetInstallAttempt {');
     lines.push('    param([string[]]$WgArgs, [string]$Name, [int[]]$AlreadyInstalledCodes)');
-    lines.push('    & winget @WgArgs --silent');
+    lines.push('    & winget @WgArgs --silent | Out-Host');
     lines.push('    $code = $LASTEXITCODE');
     lines.push('    if ($code -eq 0) {');
     lines.push('        Write-Host "   [완료] $Name" -ForegroundColor Green');
@@ -268,6 +268,26 @@ export function buildSetupScript({
 
   if (directApps.length > 0) {
     lines.push('');
+    lines.push('function Open-DownloadUrl {');
+    lines.push('    param([string]$Url)');
+    lines.push('    $candidates = @(');
+    lines.push('        (Join-Path $env:ProgramFiles "Google\\Chrome\\Application\\chrome.exe"),');
+    lines.push('        (Join-Path ${env:ProgramFiles(x86)} "Google\\Chrome\\Application\\chrome.exe"),');
+    lines.push('        (Join-Path $env:LOCALAPPDATA "Google\\Chrome\\Application\\chrome.exe"),');
+    lines.push('        (Join-Path $env:ProgramFiles "BraveSoftware\\Brave-Browser\\Application\\brave.exe"),');
+    lines.push('        (Join-Path $env:ProgramFiles "Mozilla Firefox\\firefox.exe"),');
+    lines.push('        (Join-Path $env:ProgramFiles "Naver\\Naver Whale\\Application\\whale.exe"),');
+    lines.push('        (Join-Path ${env:ProgramFiles(x86)} "Microsoft\\Edge\\Application\\msedge.exe"),');
+    lines.push('        (Join-Path $env:ProgramFiles "Microsoft\\Edge\\Application\\msedge.exe")');
+    lines.push('    )');
+    lines.push('    $browser = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1');
+    lines.push('    if ($browser) {');
+    lines.push('        Start-Process -FilePath $browser -ArgumentList $Url');
+    lines.push('    } else {');
+    lines.push('        Start-Process $Url');
+    lines.push('    }');
+    lines.push('}');
+    lines.push('');
     lines.push(`# [2] 직접 다운로드 / 웹 앱 페이지 열기 (${directApps.length}개)`);
     directApps.forEach((app) => {
       const qName = psQuote(app.name);
@@ -276,7 +296,7 @@ export function buildSetupScript({
       if (app.preCommand) {
         lines.push(`    ${app.preCommand}`);
       }
-      lines.push(`    Start-Process ${psQuote(app.url)}`);
+      lines.push(`    Open-DownloadUrl -Url ${psQuote(app.url)}`);
       lines.push(`    Write-Host ("   [페이지 열기] " + ${qName}) -ForegroundColor Cyan`);
       lines.push('    $stats.Manual++');
       lines.push(`    $manualItems += (${qName} + " (브라우저 페이지 열기)")`);
